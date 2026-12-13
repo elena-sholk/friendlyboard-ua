@@ -6,12 +6,10 @@ function createMediaWidget() {
   const widgetId = `widget-media-${mediaWindowCounter}`;
   const canvas = document.getElementById('board-canvas');
 
-  // Створюємо контейнер вікна
   const widget = document.createElement('div');
   widget.id = widgetId;
   widget.className = 'widget media-widget';
-  
-  // Зсуваємо кожне нове вікно трохи вбік, щоб вони не накладалися рівно одне на одне
+
   const offset = (mediaWindowCounter % 6) * 25;
   widget.style.top = (50 + offset) + 'px';
   widget.style.left = (50 + offset) + 'px';
@@ -22,11 +20,11 @@ function createMediaWidget() {
       <span>📺 Матеріал уроку #${mediaWindowCounter}</span>
       <button class="btn-close" onclick="removeMediaWidget('${widgetId}')" title="Видалити вікно">✕</button>
     </div>
-    <div class="widget-body media-widget-body">
+    <div class="widget-body media-widget-body" onpointerdown="event.stopPropagation()">
       
       <!-- Панель завантаження посилання або локального файлу -->
       <div class="media-setup" id="${widgetId}-setup">
-        <p class="media-hint">Вставте посилання (YouTube, Google Презентація, тест) або оберіть файл із комп'ютера (PDF, зображення):</p>
+        <p class="media-hint">Вставте посилання (YouTube, Google Презентація, тест) або оберіть файл із комп'ютера (PDF, зображення, відео):</p>
         
         <div class="media-input-group">
           <input type="text" id="${widgetId}-url" placeholder="https://..." />
@@ -55,48 +53,12 @@ function createMediaWidget() {
 
   canvas.appendChild(widget);
 
-  // Робимо нове вікно рухомим (використовуємо вашу існуючу функцію)
   if (typeof makeWidgetsDraggable === 'function') {
     makeWidgetsDraggable();
   }
 }
 
-// 1. Завантаження за посиланням (з автоматичною адаптацією YouTube та Google Диску)
-function loadMediaFromUrl(widgetId) {
-  const input = document.getElementById(`${widgetId}-url`);
-  let url = input.value.trim();
-
-  if (!url) {
-    alert("Будь ласка, вставте посилання!");
-    return;
-  }
-
-  // Додаємо https://, якщо користувач забув
-  if (!url.startsWith('http://') && !url.startsWith('https://')) {
-    url = 'https://' + url;
-  }
-
-  // Перетворюємо звичайне посилання YouTube на формат для вбудовування (embed)
-  if (url.includes('youtube.com/watch?v=')) {
-    const videoId = url.split('v=')[1].split('&')[0];
-    url = `https://www.youtube.com/embed/${videoId}`;
-  } else if (url.includes('youtu.be/')) {
-    const videoId = url.split('youtu.be/')[1].split('?')[0];
-    url = `https://www.youtube.com/embed/${videoId}`;
-  }
-
-  // Перетворюємо посилання Google Docs/Slides на режим перегляду
-  if (url.includes('docs.google.com') && url.includes('/edit')) {
-    url = url.replace('/edit', '/preview');
-  }
-
-  const viewer = document.getElementById(`${widgetId}-viewer`);
-  viewer.innerHTML = `<iframe src="${url}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
-
-  showMediaViewer(widgetId);
-}
-
-// 2. Завантаження локального файлу з комп'ютера (PDF, фото, відео — працює 100% офлайн!)
+// 1. Завантаження за посиланням (YouTube, Shorts, Google Docs/Slides)
 function loadMediaFromUrl(widgetId) {
   const input = document.getElementById(`${widgetId}-url`);
   let url = input.value.trim();
@@ -112,7 +74,6 @@ function loadMediaFromUrl(widgetId) {
 
   const originalUrl = url;
 
-  // 1. Обробка звичайних посилань YouTube, коротких youtu.be та YouTube Shorts
   if (url.includes('youtube.com/watch?v=')) {
     const videoId = url.split('v=')[1].split('&')[0];
     url = `https://www.youtube.com/embed/${videoId}`;
@@ -124,7 +85,6 @@ function loadMediaFromUrl(widgetId) {
     url = `https://www.youtube.com/embed/${videoId}`;
   }
 
-  // 2. Перетворення Google Docs / Slides / Forms на режим перегляду
   if (url.includes('docs.google.com') && url.includes('/edit')) {
     url = url.replace('/edit', '/preview');
   }
@@ -132,7 +92,6 @@ function loadMediaFromUrl(widgetId) {
   const viewer = document.getElementById(`${widgetId}-viewer`);
   viewer.innerHTML = `<iframe src="${url}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
 
-  // Оновлюємо верхню панель вікна: додаємо кнопку запасного відкриття в новій вкладці
   const toolbar = document.querySelector(`#${widgetId}-content .media-toolbar`);
   if (toolbar) {
     toolbar.innerHTML = `
@@ -145,12 +104,42 @@ function loadMediaFromUrl(widgetId) {
   showMediaViewer(widgetId);
 }
 
+// 2. Завантаження локального файлу з комп'ютера чи телефона (PDF, зображення, відео)
+function loadMediaFromFile(widgetId, inputElement) {
+  const file = inputElement.files && inputElement.files[0];
+  if (!file) return;
+
+  const fileUrl = URL.createObjectURL(file);
+  const viewer = document.getElementById(`${widgetId}-viewer`);
+  const toolbar = document.querySelector(`#${widgetId}-content .media-toolbar`);
+
+  if (file.type.startsWith('image/')) {
+    viewer.innerHTML = `<img src="${fileUrl}" alt="${file.name}" style="width: 100%; height: 100%; object-fit: contain; display: block;" />`;
+  } else if (file.type.startsWith('video/')) {
+    viewer.innerHTML = `<video src="${fileUrl}" controls style="width: 100%; height: 100%; object-fit: contain; background: #000;"></video>`;
+  } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+    viewer.innerHTML = `<iframe src="${fileUrl}" style="width: 100%; height: 100%; border: none;"></iframe>`;
+  } else {
+    alert('Підтримуються зображення, відео та PDF-файли.');
+    return;
+  }
+
+  if (toolbar) {
+    toolbar.innerHTML = `
+      <button class="btn-small" onclick="resetMediaWidget('${widgetId}')">🔄 Змінити</button>
+      <a href="${fileUrl}" target="_blank" class="btn-small" style="text-decoration: none;">↗ Відкрити окремо</a>
+      <span class="resize-tip">↘ Тягніть за кут</span>
+    `;
+  }
+
+  showMediaViewer(widgetId);
+}
+
 // Перемикання інтерфейсу з налаштувань на перегляд
 function showMediaViewer(widgetId) {
   document.getElementById(`${widgetId}-setup`).classList.add('hidden');
   document.getElementById(`${widgetId}-content`).classList.remove('hidden');
-  
-  // Збільшуємо початковий розмір вікна для зручного перегляду
+
   const widget = document.getElementById(widgetId);
   widget.style.width = '560px';
   widget.style.height = '420px';
@@ -158,10 +147,16 @@ function showMediaViewer(widgetId) {
 
 // Повернення до вибору іншого файлу/посилання
 function resetMediaWidget(widgetId) {
-  document.getElementById(`${widgetId}-viewer`).innerHTML = '';
+  const viewer = document.getElementById(`${widgetId}-viewer`);
+  const mediaEl = viewer.querySelector('img, video, iframe');
+  if (mediaEl && mediaEl.src && mediaEl.src.startsWith('blob:')) {
+    URL.revokeObjectURL(mediaEl.src);
+  }
+
+  viewer.innerHTML = '';
   document.getElementById(`${widgetId}-content`).classList.add('hidden');
   document.getElementById(`${widgetId}-setup`).classList.remove('hidden');
-  
+
   const widget = document.getElementById(widgetId);
   widget.style.width = '360px';
   widget.style.height = 'auto';
@@ -169,6 +164,7 @@ function resetMediaWidget(widgetId) {
 
 // Видалення вікна при натисканні на хрестик
 function removeMediaWidget(widgetId) {
+  resetMediaWidget(widgetId);
   const widget = document.getElementById(widgetId);
   if (widget) {
     widget.remove();
