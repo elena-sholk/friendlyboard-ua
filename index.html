@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FriendlyBoard UA — Дружня інтерактивна дошка</title>
+  <!-- Підключення шрифтів -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@600;700&family=Marck+Script&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Підключення сучасних двоколірних іконок Phosphor Duotone -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/widgets.css">
+</head>
+<body>
+
+  <!-- ЛІНІЙКА ДЛЯ ЧИТАННЯ (Інклюзивність / ООП) -->
+  <div id="reading-guide" class="reading-guide hidden"></div>
+
+  <!-- ВЕРХНЯ ШАПКА (Компактна: Логотип + Панель доступності та керування уроком) -->
+  <header class="app-header">
+    <!-- Логотип застосунку -->
+    <div class="logo">
+      <img src="assets/images/logo.png" alt="Логотип" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+      <span class="logo-icon" style="display: none; color: #16a34a; font-size: 1.5rem;"><i class="ph-duotone ph-plant"></i></span>
+      <span class="logo-title">FriendlyBoard <strong>UA</strong></span>
+    </div>
+
+    <!-- Панель доступності, вибору стилю та файлів уроку (тільки іконки + підказки) -->
+    <div class="header-actions">
+      <div class="accessibility-bar" title="Налаштування доступності, стилю та збереження уроку">
+        <button class="btn-acc" onclick="changeFontSize(-10)" title="Зменшити шрифт">A-</button>
+        <button class="btn-acc" onclick="changeFontSize(10)" title="Збільшити шрифт">A+</button>
+        <button id="btn-reading-guide" class="btn-acc" onclick="toggleReadingGuide()" title="Лінійка для читання">
+          <i class="ph-duotone ph-ruler"></i>
+        </button>
+
+        <div class="acc-divider"></div>
+
+        <!-- Випадаюче меню вибору теми та стилю сайту -->
+        <div class="theme-dropdown-wrapper">
+          <button class="btn-acc btn-theme-toggle" id="btn-theme-menu" onclick="toggleThemeMenu(event)" title="Стиль та тема оформлення">
+            <i class="ph-duotone ph-palette" style="font-size: 1.2rem; color: var(--primary-color);"></i>
+          </button>
+
+          <div class="theme-dropdown-menu hidden" id="theme-dropdown-menu">
+            <div class="theme-menu-section-title">Базові та інклюзивні режими</div>
+            <button class="theme-option active" data-theme="default" onclick="applySiteTheme('default')">
+              <span class="theme-swatch" style="background: #f4f7f6; border-color: #4a7c59;"></span>
+              <span>Класична світла</span>
+            </button>
+            <button class="theme-option" data-theme="theme-warm" onclick="applySiteTheme('theme-warm')">
+              <span class="theme-swatch" style="background: #fdf6e3; border-color: #b58900;"></span>
+              <span>Тепла пастельна</span>
+            </button>
+            <button class="theme-option" data-theme="theme-dark" onclick="applySiteTheme('theme-dark')">
+              <span class="theme-swatch" style="background: #1e242b; border-color: #6ab04c;"></span>
+              <span>Темна затишна</span>
+            </button>
+            <button class="theme-option" data-theme="monochrome" onclick="toggleMonochromeMode()">
+              <span class="theme-swatch" style="background: linear-gradient(135deg, #000 50%, #fff 50%);"></span>
+              <span>Висококонтрастна (для зору)</span>
+            </button>
+
+            <div class="theme-menu-divider"></div>
+            <div class="theme-menu-section-title">Яскраві теми для дітей</div>
+
+            <button class="theme-option" data-theme="theme-cosmos" onclick="applySiteTheme('theme-cosmos')">
+              <span class="theme-swatch" style="background: radial-gradient(circle at 30% 30%, #38bdf8, #1e1b4b 75%); border-color: #38bdf8;"></span>
+              <span>🚀 Космічна подорож</span>
+            </button>
+            <button class="theme-option" data-theme="theme-jungle" onclick="applySiteTheme('theme-jungle')">
+              <span class="theme-swatch" style="background: linear-gradient(135deg, #16a34a, #84cc16); border-color: #15803d;"></span>
+              <span>🌴 Казкові джунглі</span>
+            </button>
+            <button class="theme-option" data-theme="theme-candy" onclick="applySiteTheme('theme-candy')">
+              <span class="theme-swatch" style="background: linear-gradient(135deg, #f472b6, #c084fc); border-color: #db2777;"></span>
+              <span>🍬 Цукеркова країна</span>
+            </button>
+            <button class="theme-option" data-theme="theme-ocean" onclick="applySiteTheme('theme-ocean')">
+              <span class="theme-swatch" style="background: linear-gradient(135deg, #06b6d4, #0284c7); border-color: #0369a1;"></span>
+              <span>🐬 Підводний світ</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="acc-divider"></div>
+
+        <!-- Робота з файлом уроку: Зберегти, Відкрити, Очистити -->
+        <button class="btn-acc" onclick="exportLessonToFile()" title="Зберегти урок у файл (.fboard)">
+          <i class="ph-duotone ph-floppy-disk" style="font-size: 1.2rem;"></i>
+        </button>
+        <button class="btn-acc" onclick="document.getElementById('import-lesson-input').click()" title="Відкрити збережений урок із файлу">
+          <i class="ph-duotone ph-folder-open" style="font-size: 1.2rem;"></i>
+        </button>
+        <input type="file" id="import-lesson-input" accept=".fboard,.json" class="hidden" onchange="importLessonFromFile(event)">
+
+        <button class="btn-acc btn-acc-danger" onclick="resetBoardWorkspace()" title="Новий урок (очистити дошку)">
+          <i class="ph-duotone ph-trash" style="font-size: 1.2rem;"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- РОБОЧЕ ПОЛОТНО ДОШКИ (Усі віджети живуть строго всередині нього) -->
+  <main id="board-canvas" class="board-canvas">
+
+    <!-- 0. МОБІЛЬНИЙ ВІДЖЕТ ЗАПИСУ В ЗОШИТІ (З'являється автоматично, тягається, згортається, масштабується) -->
+    <div id="widget-lesson-header" class="widget notebook-widget" style="top: 24px; left: 50%; transform: translateX(-50%); width: 520px;">
+      <div class="widget-header notebook-widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; opacity: 0.8;">
+          <i class="ph-duotone ph-notebook" style="color: #1e3a8a; font-size: 1.15rem;"></i> Запис на дошці
+        </span>
+        <div class="widget-header-tools" onpointerdown="event.stopPropagation()">
+          <button class="btn-small" onclick="scaleNotebookWidget(-0.1)" title="Зменшити напис">A-</button>
+          <button class="btn-small" onclick="scaleNotebookWidget(0.1)" title="Збільшити напис">A+</button>
+          <button class="btn-small" id="notebook-collapse-btn" onclick="toggleNotebookCollapse()" title="Згорнути / Розгорнути">▲</button>
+          <button class="btn-close" onclick="closeWidget('widget-lesson-header')" title="Приховати запис">✕</button>
+        </div>
+      </div>
+
+      <div class="widget-body notebook-widget-body" id="notebook-widget-body" onpointerdown="event.stopPropagation()">
+        <!-- Рядок 1: Дата -->
+        <div class="nb-line nb-line-propysy">
+          <span id="notebook-date" class="nb-editable-propysy" contenteditable="true" spellcheck="false" title="Натисніть, щоб змінити дату">Тринадцяте грудня</span>
+        </div>
+
+        <!-- Рядок 2: Вид роботи (Класна / Самостійна / Діагностична) -->
+        <div class="nb-line nb-line-propysy">
+          <span id="notebook-worktype" class="nb-editable-propysy" contenteditable="true" spellcheck="false" title="Натисніть, щоб змінити (наприклад: Самостійна робота)">Класна робота</span>
+        </div>
+
+        <!-- Рядок 3: Тема уроку (підключена до ШІ-маскота через id="lesson-topic-input") -->
+        <div class="nb-line nb-topic-line">
+          <span class="nb-topic-label">Тема:</span>
+          <div id="lesson-topic-input" class="nb-topic-field" contenteditable="true" spellcheck="false" data-placeholder="Впишіть тему уроку..."></div>
+        </div>
+
+        <!-- Рядок 4: Додатковий запис вчителя (вправа, завдання, сторінка підручника) -->
+        <div class="nb-line nb-extra-line">
+          <div id="lesson-extra-note" class="nb-extra-field" contenteditable="true" spellcheck="false" data-placeholder="+ Додати запис (вправа, сторінка, завдання для класу)..."></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. Візуальний Таймер -->
+    <div id="widget-timer" class="widget hidden" style="top: 110px; left: 60px; width: 300px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-timer" style="color: #0284c7; font-size: 1.25rem;"></i> Візуальний Таймер
+        </span>
+        <button class="btn-close" onclick="closeWidget('widget-timer')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body">
+        <div class="timer-display" id="timer-display">05:00</div>
+        <div class="timer-progress-container">
+          <div id="timer-progress-bar" class="timer-progress-bar"></div>
+        </div>
+        <div class="timer-adjust">
+          <button onclick="adjustTimer(-60)">-1 хв</button>
+          <button onclick="adjustTimer(60)">+1 хв</button>
+          <button onclick="adjustTimer(300)">+5 хв</button>
+        </div>
+        <div class="timer-controls">
+          <button onclick="startTimer()"><i class="ph-duotone ph-play"></i> Старт</button>
+          <button onclick="pauseTimer()"><i class="ph-duotone ph-pause"></i> Пауза</button>
+          <button onclick="resetTimer()"><i class="ph-duotone ph-arrow-counter-clockwise"></i> Скидання</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Генератор Груп та Випадковий Учень -->
+    <div id="widget-groups" class="widget hidden" style="top: 110px; left: 390px; width: 340px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-users-three" style="color: #7c3aed; font-size: 1.25rem;"></i> Групи та Вибір учня
+        </span>
+        <button class="btn-close" onclick="closeWidget('widget-groups')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body">
+        <div class="groups-setup">
+          <textarea id="students-input" rows="3" placeholder="Введіть імена учнів (по одному на рядок)..."></textarea>
+          <div class="groups-count-picker">
+            <span>Кількість груп:</span>
+            <button onclick="changeGroupCount(-1)">-</button>
+            <span id="group-count-display">2</span>
+            <button onclick="changeGroupCount(1)">+</button>
+          </div>
+          <div class="groups-actions">
+            <button class="btn-primary" onclick="generateGroups()"><i class="ph-duotone ph-shuffle"></i> На групи</button>
+            <button class="btn-secondary" onclick="pickRandomStudent()"><i class="ph-duotone ph-sparkle"></i> 1 учень</button>
+          </div>
+        </div>
+        <div id="groups-result" class="groups-result"></div>
+      </div>
+    </div>
+
+    <!-- 3. Журнал активності класу -->
+    <div id="widget-tracker" class="widget hidden" style="top: 110px; right: 60px; width: 390px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-list-checks" style="color: #0d9488; font-size: 1.25rem;"></i> Журнал активності класу
+        </span>
+        <div class="widget-header-tools">
+          <button class="btn-small" id="tracker-collapse-btn" onclick="toggleTrackerCollapse()" title="Згорнути або розгорнути">▲</button>
+          <button class="btn-small" onclick="toggleTrackerSetup()" title="Редагувати список учнів">
+            <i class="ph-duotone ph-pencil-simple"></i>
+          </button>
+          <button class="btn-close" onclick="closeWidget('widget-tracker')" title="Закрити">✕</button>
+        </div>
+      </div>
+      <div class="widget-body" id="tracker-body">
+        <div id="tracker-setup-box" class="hidden" style="margin-bottom: 10px;">
+          <p style="font-size: 0.8rem; margin-bottom: 6px; opacity: 0.85;">Вставте прізвища та імена учнів (кожне з нового рядка):</p>
+          <textarea id="tracker-names-input" rows="4" placeholder="Коваленко Олександр&#10;Мельник Софія&#10;Бондаренко Артем"></textarea>
+          <div style="display: flex; gap: 6px; margin-top: 6px;">
+            <button class="btn-primary" style="flex: 1;" onclick="saveTrackerStudents()"><i class="ph-duotone ph-check-circle"></i> Створити</button>
+            <button class="btn-secondary" onclick="resetCurrentPageMarks()" title="Обнулити позначки"><i class="ph-duotone ph-arrow-counter-clockwise"></i> Скинути</button>
+          </div>
+        </div>
+        <div id="tracker-table-wrapper" class="tracker-table-scroll">
+          <table class="tracker-table">
+            <thead>
+              <tr>
+                <th>Учень / Учениця</th>
+                <th style="text-align: center;">Відмітки</th>
+              </tr>
+            </thead>
+            <tbody id="tracker-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Чек-ін Емоцій (Настрій класу) -->
+    <div id="widget-mood" class="widget hidden" style="top: 160px; left: 120px; width: 350px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-smiley" style="color: #eab308; font-size: 1.25rem;"></i> Настрій класу
+        </span>
+        <button class="btn-close" onclick="closeWidget('widget-mood')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body">
+        <div class="mood-grid">
+          <button class="mood-btn" onclick="voteMood('happy')">
+            <span class="mood-emoji" style="color: #16a34a; font-size: 2.2rem; line-height: 1;"><i class="ph-duotone ph-smiley-wink"></i></span>
+            <span class="mood-label">Супер (<span id="mood-count-happy">0</span>)</span>
+            <div class="mood-bar-bg"><div id="mood-bar-happy" class="mood-bar-fill"></div></div>
+          </button>
+          <button class="mood-btn" onclick="voteMood('calm')">
+            <span class="mood-emoji" style="color: #0284c7; font-size: 2.2rem; line-height: 1;"><i class="ph-duotone ph-smiley"></i></span>
+            <span class="mood-label">Спокійно (<span id="mood-count-calm">0</span>)</span>
+            <div class="mood-bar-bg"><div id="mood-bar-calm" class="mood-bar-fill"></div></div>
+          </button>
+          <button class="mood-btn" onclick="voteMood('tired')">
+            <span class="mood-emoji" style="color: #7c3aed; font-size: 2.2rem; line-height: 1;"><i class="ph-duotone ph-smiley-meh"></i></span>
+            <span class="mood-label">Втомлено (<span id="mood-count-tired">0</span>)</span>
+            <div class="mood-bar-bg"><div id="mood-bar-tired" class="mood-bar-fill"></div></div>
+          </button>
+          <button class="mood-btn" onclick="voteMood('anxious')">
+            <span class="mood-emoji" style="color: #ea580c; font-size: 2.2rem; line-height: 1;"><i class="ph-duotone ph-smiley-nervous"></i></span>
+            <span class="mood-label">Тривожно (<span id="mood-count-anxious">0</span>)</span>
+            <div class="mood-bar-bg"><div id="mood-bar-anxious" class="mood-bar-fill"></div></div>
+          </button>
+        </div>
+        <div id="mood-advice" class="mood-advice">Натисніть на іконку, щоб відмітити свій настрій</div>
+        <button class="btn-secondary" onclick="resetMood()"><i class="ph-duotone ph-arrow-counter-clockwise"></i> Очистити голоси</button>
+      </div>
+    </div>
+
+    <!-- 5. Сенсорне Дихання -->
+    <div id="widget-breathing" class="widget hidden" style="width: 340px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-wind" style="color: #10b981; font-size: 1.25rem;"></i> Сенсорне дихання
+        </span>
+        <button class="btn-close" onclick="stopBreathingExercise(); closeWidget('widget-breathing')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body breathing-widget-body">
+        <div class="breathing-modes" onpointerdown="event.stopPropagation()">
+          <button class="breath-mode-btn active" onclick="selectBreathingMode('calm', this)"><i class="ph-duotone ph-drop"></i> Спокій</button>
+          <button class="breath-mode-btn" onclick="selectBreathingMode('box', this)"><i class="ph-duotone ph-square"></i> Квадрат</button>
+          <button class="breath-mode-btn" onclick="selectBreathingMode('balloon', this)"><i class="ph-duotone ph-balloon"></i> Кулька</button>
+        </div>
+
+        <div class="breathing-stage">
+          <div class="breathing-halo" id="breathing-halo"></div>
+          <div class="breathing-circle" id="breathing-circle">
+            <span id="breathing-timer-num"><i class="ph-duotone ph-leaf" style="font-size: 2rem;"></i></span>
+          </div>
+        </div>
+
+        <div class="breathing-text" id="breathing-text">Оберіть техніку та натисніть «Старт»</div>
+
+        <div class="breathing-footer-row" onpointerdown="event.stopPropagation()">
+          <span class="breathing-cycles" id="breathing-cycles">Циклів: 0</span>
+          <button class="btn-small" id="breathing-sound-toggle" onclick="toggleBreathingSound()" title="Звукова підказка">
+            <i class="ph-duotone ph-bell"></i> Звук: Увімк.
+          </button>
+        </div>
+
+        <button class="btn-primary" id="breathing-start-btn" onclick="toggleBreathingExercise()">
+          <i class="ph-duotone ph-play"></i> Почати вправу
+        </button>
+      </div>
+    </div>
+
+    <!-- 6. Світлофор тиші та Розумний шумомір -->
+    <div id="widget-noise" class="widget hidden" style="width: 350px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-traffic-signal" style="color: #f97316; font-size: 1.25rem;"></i> Світлофор тиші
+        </span>
+        <button class="btn-close" onclick="stopNoiseMonitor(); closeWidget('widget-noise')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body noise-widget-body">
+        <div class="noise-modes-grid" onpointerdown="event.stopPropagation()">
+          <button class="noise-mode-btn active" onclick="setNoiseMode('silence', this)">
+            <span class="mode-icon" style="color: #dc2626; font-size: 1.4rem;"><i class="ph-duotone ph-speaker-slash"></i></span>
+            <span class="mode-name">Повна тиша</span>
+          </button>
+          <button class="noise-mode-btn" onclick="setNoiseMode('whisper', this)">
+            <span class="mode-icon" style="color: #eab308; font-size: 1.4rem;"><i class="ph-duotone ph-chats-circle"></i></span>
+            <span class="mode-name">Шепіт (пари)</span>
+          </button>
+          <button class="noise-mode-btn" onclick="setNoiseMode('groups', this)">
+            <span class="mode-icon" style="color: #16a34a; font-size: 1.4rem;"><i class="ph-duotone ph-users-three"></i></span>
+            <span class="mode-name">Робота в групах</span>
+          </button>
+          <button class="noise-mode-btn" onclick="setNoiseMode('free', this)">
+            <span class="mode-icon" style="color: #2563eb; font-size: 1.4rem;"><i class="ph-duotone ph-confetti"></i></span>
+            <span class="mode-name">Вільний час</span>
+          </button>
+        </div>
+
+        <div class="noise-rule-banner" id="noise-rule-banner">
+          Працюємо самостійно в тиші. Якщо потрібна допомога — підніми руку.
+        </div>
+
+        <div class="noise-meter-wrapper">
+          <div class="noise-bar-bg">
+            <div class="noise-bar-fill" id="noise-bar-fill" style="width: 0%;"></div>
+            <div class="noise-threshold-line" id="noise-threshold-line" style="left: 30%;" title="Межа допустимого шуму"></div>
+          </div>
+          <div class="noise-status-row">
+            <span id="noise-status-text"><i class="ph-duotone ph-microphone-slash"></i> Мікрофон вимкнено</span>
+            <span id="noise-db-percent">0%</span>
+          </div>
+        </div>
+
+        <div class="noise-rewards-row" onpointerdown="event.stopPropagation()">
+          <div class="noise-stars-box" title="Зірочка нараховується за кожну хвилину спокійної роботи">
+            <i class="ph-duotone ph-star" style="color: #eab308;"></i> Зірочки тиші: <strong id="noise-stars-count">0</strong>
+          </div>
+          <button class="btn-small" id="noise-bell-toggle" onclick="toggleNoiseBell()" title="М'який дзвіночок при перевищенні шуму">
+            <i class="ph-duotone ph-bell-ringing"></i> Сигнал: Увімк.
+          </button>
+        </div>
+
+        <button class="btn-primary" id="noise-toggle-btn" onclick="toggleNoiseMonitor()">
+          <i class="ph-duotone ph-microphone"></i> Увімкнути контроль шуму
+        </button>
+      </div>
+    </div>
+
+    <!-- 7. Фон робочого столу -->
+    <div id="widget-background" class="widget hidden" style="top: 180px; left: 320px; width: 320px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-image-square" style="color: #059669; font-size: 1.25rem;"></i> Фон робочого столу
+        </span>
+        <button class="btn-close" onclick="closeWidget('widget-background')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body">
+        <div class="bg-presets-grid">
+          <button class="bg-preset" style="background: linear-gradient(135deg, #e0f2fe, #fef9c3);" onclick="setBoardBackground('linear-gradient(135deg, #e0f2fe, #fef9c3)')" title="Сонячна Україна"></button>
+          <button class="bg-preset" style="background: linear-gradient(135deg, #dcfce7, #d1fae5);" onclick="setBoardBackground('linear-gradient(135deg, #dcfce7, #d1fae5)')" title="Спокійна м'ята"></button>
+          <button class="bg-preset" style="background: #1e293b;" onclick="setBoardBackground('#1e293b')" title="Шкільна дошка"></button>
+          <button class="bg-preset" style="background: linear-gradient(135deg, #fae8ff, #e0e7ff);" onclick="setBoardBackground('linear-gradient(135deg, #fae8ff, #e0e7ff)')" title="Ніжна лаванда"></button>
+          <button class="bg-preset" style="background: #f8fafc;" onclick="setBoardBackground('#f8fafc')" title="Класичний світлий"></button>
+          <button class="bg-preset" style="background: linear-gradient(135deg, #ffedd5, #fed7aa);" onclick="setBoardBackground('linear-gradient(135deg, #ffedd5, #fed7aa)')" title="Теплий персик"></button>
+        </div>
+        <div style="margin-top: 12px;">
+          <label class="btn-secondary" style="display: block; text-align: center; cursor: pointer; padding: 8px; border-radius: 8px;">
+            <i class="ph-duotone ph-upload-simple"></i> Завантажити своє фото фону
+            <input type="file" accept="image/*" style="display: none;" onchange="uploadCustomBackground(event)">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Малювання (Інтерактивна міні-дошка) -->
+    <div id="widget-drawing" class="widget drawing-widget hidden" style="width: 480px; height: 380px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-paint-brush" style="color: #db2777; font-size: 1.25rem;"></i> Малювання
+        </span>
+        <button class="btn-close" onclick="closeWidget('widget-drawing')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body drawing-widget-body">
+        <div class="drawing-toolbar" onpointerdown="event.stopPropagation()">
+          <div class="draw-group">
+            <button class="draw-color-btn active" style="background:#1e293b;" onclick="setDrawingColor('#1e293b', this)" title="Чорний"></button>
+            <button class="draw-color-btn" style="background:#dc2626;" onclick="setDrawingColor('#dc2626', this)" title="Червоний"></button>
+            <button class="draw-color-btn" style="background:#2563eb;" onclick="setDrawingColor('#2563eb', this)" title="Синій"></button>
+            <button class="draw-color-btn" style="background:#16a34a;" onclick="setDrawingColor('#16a34a', this)" title="Зелений"></button>
+            <button class="draw-color-btn" style="background:#eab308;" onclick="setDrawingColor('#eab308', this)" title="Жовтий"></button>
+          </div>
+
+          <div class="draw-group">
+            <button class="draw-size-btn active" onclick="setDrawingSize(3, this)" title="Тонкий">•</button>
+            <button class="draw-size-btn" onclick="setDrawingSize(7, this)" title="Середній">●</button>
+            <button class="draw-size-btn" onclick="setDrawingSize(14, this)" title="Товстий">⬤</button>
+          </div>
+
+          <div class="draw-group">
+            <button id="draw-tool-pen" class="draw-tool-btn active" onclick="setDrawingTool('pen', this)" title="Маркер">
+              <i class="ph-duotone ph-pencil"></i>
+            </button>
+            <button class="draw-tool-btn" onclick="setDrawingTool('eraser', this)" title="Гумка">
+              <i class="ph-duotone ph-eraser"></i>
+            </button>
+          </div>
+
+          <div class="draw-group">
+            <button class="draw-paper-btn active" onclick="setDrawingPaper('plain', this)" title="Чистий аркуш">
+              <i class="ph-duotone ph-square"></i>
+            </button>
+            <button class="draw-paper-btn" onclick="setDrawingPaper('grid', this)" title="У клітинку">
+              <i class="ph-duotone ph-grid-four"></i>
+            </button>
+            <button class="draw-paper-btn" onclick="setDrawingPaper('lines', this)" title="У лінію">
+              <i class="ph-duotone ph-rows"></i>
+            </button>
+          </div>
+
+          <div class="draw-group">
+            <button class="btn-small" onclick="saveDrawingAsImage()" title="Зберегти малюнок як картинку">
+              <i class="ph-duotone ph-download-simple"></i>
+            </button>
+            <button class="btn-small" onclick="clearDrawingCanvas()" title="Очистити все">
+              <i class="ph-duotone ph-trash"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="drawing-canvas-wrapper" class="drawing-canvas-wrapper paper-plain">
+          <canvas id="drawing-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. Музика і шкільні сигнали -->
+    <div id="widget-audio" class="widget hidden" style="width: 340px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-music-notes" style="color: #8b5cf6; font-size: 1.25rem;"></i> Музика і Звуки
+        </span>
+        <button class="btn-close" onclick="stopAllAmbientSounds(); closeWidget('widget-audio')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body audio-widget-body">
+        <div class="audio-section-title"><i class="ph-duotone ph-bell-simple-ringing"></i> Шкільні сигнали (в один клік)</div>
+        <div class="signals-grid">
+          <button class="signal-btn" onclick="playSchoolSignal('attention')"><i class="ph-duotone ph-sparkle"></i> Увага, клас!</button>
+          <button class="signal-btn" onclick="playSchoolSignal('praise')"><i class="ph-duotone ph-hands-clapping"></i> Молодці!</button>
+          <button class="signal-btn" onclick="playSchoolSignal('warning')"><i class="ph-duotone ph-hourglass-medium"></i> 1 хв до кінця</button>
+          <button class="signal-btn" onclick="playSchoolSignal('bowl')"><i class="ph-duotone ph-flower-lotus"></i> Дзвін тиші</button>
+        </div>
+
+        <div class="audio-section-title"><i class="ph-duotone ph-leaf"></i> Фон для спокійної роботи</div>
+        <div class="ambient-grid">
+          <button class="ambient-sound-btn" onclick="toggleBuiltInTrack('assets/audio/rain.mp3', this)"><i class="ph-duotone ph-cloud-rain"></i> Дощ</button>
+          <button class="ambient-sound-btn" onclick="toggleBuiltInTrack('assets/audio/forest.mp3', this)"><i class="ph-duotone ph-tree"></i> Ліс</button>
+          <button class="ambient-sound-btn" onclick="toggleBuiltInTrack('assets/audio/piano.mp3', this)"><i class="ph-duotone ph-piano-keys"></i> Піаніно</button>
+        </div>
+
+        <div class="audio-volume-row">
+          <span><i class="ph-duotone ph-speaker-high"></i> Гучність</span>
+          <input type="range" id="ambient-volume-slider" min="0.05" max="0.9" step="0.05" value="0.35" oninput="setAmbientVolume(this.value)">
+        </div>
+
+        <label class="btn-secondary file-upload-label" style="font-size:0.82rem; padding:7px;">
+          <i class="ph-duotone ph-folder-open"></i> Обрати свою мелодію (MP3 / WAV)
+          <input type="file" accept="audio/*" hidden onchange="loadCustomTeacherAudio(event)">
+        </label>
+
+        <div id="custom-audio-player-box" class="custom-audio-box hidden">
+          <div id="custom-audio-title" class="custom-audio-title"></div>
+          <audio id="teacher-custom-audio" controls loop style="width:100%; height:32px;"></audio>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. Режим Укриття -->
+    <div id="widget-safety" class="widget hidden" style="top: 140px; left: 50%; transform: translateX(-50%); width: 420px;">
+      <div class="widget-header safety-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-shield-warning" style="font-size: 1.3rem;"></i> АЛГОРИТМ ПІД ЧАС ТРИВОГИ
+        </span>
+        <button class="btn-close" onclick="closeWidget('widget-safety')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body">
+        <ul class="safety-steps">
+          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 1. Зберігаємо спокій та зупиняємо роботу.</li>
+          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 2. Беремо особисті речі та воду.</li>
+          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 3. Одягаємо верхній одяг.</li>
+          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 4. Спокійно шикуємося та прямуємо в укриття.</li>
+        </ul>
+      </div>
+    </div>
+
+<!-- 11. Живе опитування (Firebase + QR) -->
+    <div id="widget-poll" class="widget hidden" style="top: 110px; left: 160px; width: 430px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-chart-bar" style="color: #0284c7; font-size: 1.25rem;"></i> Живе опитування
+        </span>
+        <button class="btn-close" onclick="closeWidget('widget-poll')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body" id="poll-widget-body" onpointerdown="event.stopPropagation()">
+        <!-- Екран 1: Налаштування питання -->
+        <div id="poll-setup-view">
+          <label class="poll-label">Запитання для класу:</label>
+          <input type="text" id="poll-question-input" class="poll-input" placeholder="Наприклад: Як ви зрозуміли нову тему?" value="Як ви оцінюєте свій настрій та розуміння теми?">
+
+          <label class="poll-label" style="margin-top: 10px;">Варіанти відповідей:</label>
+          <div id="poll-options-list" class="poll-options-editor">
+            <input type="text" class="poll-input poll-opt-input" value="🌟 Усе зрозуміло, супер!">
+            <input type="text" class="poll-input poll-opt-input" value="🤔 Є невеликі запитання">
+            <input type="text" class="poll-input poll-opt-input" value="🆘 Потрібна допомога вчителя">
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-top: 10px;">
+            <button class="btn-secondary" onclick="addPollOptionInput()" style="flex: 1;">+ Варіант</button>
+            <button class="btn-primary" onclick="startLivePoll()" style="flex: 2;">🚀 Запустити опитування</button>
+          </div>
+        </div>
+
+        <!-- Екран 2: Активне опитування + QR + Живі результати -->
+        <div id="poll-live-view" class="hidden">
+          <div class="poll-live-top">
+            <div class="poll-qr-box">
+              <img id="poll-qr-img" src="" alt="QR-код для голосування">
+              <div class="poll-room-badge">Код: <strong id="poll-room-code">----</strong></div>
+            </div>
+            <div class="poll-live-info">
+              <div id="poll-live-question" class="poll-live-q"></div>
+              <div class="poll-total-votes">Проголосувало учнів: <strong id="poll-total-count">0</strong></div>
+              <button class="btn-secondary" onclick="copyPollLink()" style="margin-top: 6px; font-size: 0.8rem; width: 100%;">
+                📋 Копіювати посилання
+              </button>
+            </div>
+          </div>
+
+          <div id="poll-results-bars" class="poll-results-bars"></div>
+
+          <div style="display: flex; gap: 8px; margin-top: 12px;">
+            <button class="btn-secondary" onclick="resetLivePollVotes()" style="flex: 1;">🔄 Скинути голоси</button>
+            <button class="btn-primary" onclick="stopAndEditPoll()" style="flex: 1;">✏️ Нове питання</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ПЕРЕТЯГУВАНИЙ ШІ-ПОМІЧНИК (МАСКОТ) -->
+  <div id="mascot-container" class="mascot-container">
+    <div id="mascot-bubble" class="mascot-bubble hidden">
+      <span id="mascot-text"></span>
+    </div>
+
+    <div id="mascot-ai-panel" class="mascot-ai-panel hidden">
+      <div class="mascot-panel-header">
+        <span id="mascot-panel-title">🦉 Совенятко Рада</span>
+        <div class="mascot-panel-tools">
+          <button onclick="toggleMascotPicker(event)" title="Змінити персонажа"><i class="ph-duotone ph-masks-theater"></i></button>
+          <button onclick="toggleMascotKeySetup()" title="Налаштування API-ключа"><i class="ph-duotone ph-gear"></i></button>
+          <button onclick="closeMascotAiPanel()" title="Згорнути">✕</button>
+        </div>
+      </div>
+
+      <div id="mascot-picker" class="mascot-picker hidden">
+        <button onclick="selectMascot('owl')" title="Совенятко Рада">🦉</button>
+        <button onclick="selectMascot('fox')" title="Лисеня Затишок">🦊</button>
+        <button onclick="selectMascot('cat')" title="Котик Мурчик">🐱</button>
+        <button onclick="selectMascot('dog')" title="Песик Патрон">🐶</button>
+      </div>
+
+      <div id="mascot-key-box" class="mascot-key-box hidden">
+        <input type="password" id="mascot-api-key-input" placeholder="Вставте Google Gemini API Key..." />
+        <button class="btn-primary" onclick="saveMascotApiKey()">Зберегти</button>
+      </div>
+
+      <textarea id="mascot-prompt-input" rows="2" placeholder="Введіть тему уроку, правило або текст..."></textarea>
+
+      <div class="mascot-quiz-settings">
+        <span>Запитань у вікторині:</span>
+        <button class="quiz-count-chip" onclick="setMascotQuizCount(3, this)">3</button>
+        <button class="quiz-count-chip active" onclick="setMascotQuizCount(5, this)">5</button>
+        <button class="quiz-count-chip" onclick="setMascotQuizCount(7, this)">7</button>
+      </div>
+
+      <div class="mascot-actions-grid">
+        <button class="m-act-btn m-act-quiz" onclick="runMascotAiAction('quiz')"><i class="ph-duotone ph-game-controller"></i> Гра-вікторина</button>
+        <button class="m-act-btn" onclick="runMascotAiAction('simplify')"><i class="ph-duotone ph-puzzle-piece"></i> Спростити (ООП)</button>
+        <button class="m-act-btn" onclick="runMascotAiAction('cards')"><i class="ph-duotone ph-cards"></i> Візуальні картки</button>
+        <button class="m-act-btn" onclick="runMascotAiAction('steps')"><i class="ph-duotone ph-stairs"></i> Покроковий план</button>
+        <button class="m-act-btn" onclick="runMascotAiAction('explain')"><i class="ph-duotone ph-lightbulb"></i> Простими словами</button>
+        <button class="m-act-btn" onclick="runMascotAiAction('warmup')"><i class="ph-duotone ph-person-simple-run"></i> Фізкультхвилинка</button>
+      </div>
+
+      <div id="mascot-ai-status" class="mascot-ai-status hidden"></div>
+    </div>
+
+    <div id="mascot-avatar" class="mascot-avatar" title="Натисни для меню або перетягни у зручне місце">🦉</div>
+  </div>
+
+  <!-- ПЕРЕМИКАЧ СТОРІНОК УРОКУ -->
+  <div class="page-switcher-bar" title="Перемикання сторінок уроку">
+    <button class="page-nav-btn" onclick="switchBoardPage(-1)" title="Попередня сторінка">◀</button>
+    <span id="page-indicator" class="page-indicator-text">1 / 1</span>
+    <button class="page-nav-btn" onclick="switchBoardPage(1)" title="Наступна сторінка">▶</button>
+    <div class="page-divider"></div>
+    <button class="page-nav-btn page-add-btn" onclick="createNewBoardPage()" title="Створити нову сторінку">+ Сторінка</button>
+  </div>
+
+  <!-- НИЖНЯ DOCK-ПАНЕЛЬ -->
+  <footer class="dock-container">
+    <nav class="dock">
+      <!-- 0. Запис у зошиті (Дата, вид роботи, тема) -->
+      <button class="dock-item" onclick="toggleWidget('widget-lesson-header')">
+        <span class="dock-icon" style="color: #1e3a8a;"><i class="ph-duotone ph-notebook"></i></span>
+        <span class="dock-label">Зошит</span>
+      </button>
+
+      <!-- 1. Організація уроку -->
+      <button class="dock-item" onclick="toggleWidget('widget-timer')">
+        <span class="dock-icon" style="color: #0284c7;"><i class="ph-duotone ph-timer"></i></span>
+        <span class="dock-label">Таймер</span>
+      </button>
+      <button class="dock-item" onclick="toggleWidget('widget-groups')">
+        <span class="dock-icon" style="color: #7c3aed;"><i class="ph-duotone ph-users-three"></i></span>
+        <span class="dock-label">Групи / Учень</span>
+      </button>
+      <button class="dock-item" onclick="toggleWidget('widget-tracker')">
+        <span class="dock-icon" style="color: #0d9488;"><i class="ph-duotone ph-list-checks"></i></span>
+        <span class="dock-label">Журнал</span>
+      </button>
+    <button class="dock-item" onclick="toggleWidget('widget-poll')">
+        <span class="dock-icon" style="color: #0284c7;"><i class="ph-duotone ph-chart-bar"></i></span>
+        <span class="dock-label">Опитування</span>
+      </button>
+      <button class="dock-item" onclick="createMediaWidget()">
+        <span class="dock-icon" style="color: #2563eb;"><i class="ph-duotone ph-folder-plus"></i></span>
+        <span class="dock-label">+ Матеріал</span>
+      </button>
+      <button class="dock-item" onclick="createTextWidget()">
+        <span class="dock-icon" style="color: #d97706;"><i class="ph-duotone ph-note-pencil"></i></span>
+        <span class="dock-label">Текст</span>
+      </button>
+      <button class="dock-item" onclick="toggleWidget('widget-drawing'); initDrawingWidget();">
+        <span class="dock-icon" style="color: #db2777;"><i class="ph-duotone ph-paint-brush"></i></span>
+        <span class="dock-label">Малювання</span>
+      </button>
+
+      <!-- 2. Атмосфера та емоційна підтримка -->
+      <button class="dock-item" onclick="toggleWidget('widget-mood')">
+        <span class="dock-icon" style="color: #eab308;"><i class="ph-duotone ph-smiley"></i></span>
+        <span class="dock-label">Настрій</span>
+      </button>
+      <button class="dock-item" onclick="toggleWidget('widget-breathing')">
+        <span class="dock-icon" style="color: #10b981;"><i class="ph-duotone ph-wind"></i></span>
+        <span class="dock-label">Дихання</span>
+      </button>
+      <button class="dock-item" onclick="toggleWidget('widget-noise')">
+        <span class="dock-icon" style="color: #f97316;"><i class="ph-duotone ph-traffic-signal"></i></span>
+        <span class="dock-label">Шумомір</span>
+      </button>
+      <button class="dock-item" onclick="toggleWidget('widget-audio')">
+        <span class="dock-icon" style="color: #8b5cf6;"><i class="ph-duotone ph-music-notes"></i></span>
+        <span class="dock-label">Музика</span>
+      </button>
+
+      <!-- 3. Налаштування та безпека -->
+      <button class="dock-item" onclick="toggleWidget('widget-background')">
+        <span class="dock-icon" style="color: #059669;"><i class="ph-duotone ph-image-square"></i></span>
+        <span class="dock-label">Фон</span>
+      </button>
+      <button class="dock-item" onclick="toggleWidget('widget-safety')">
+        <span class="dock-icon" style="color: #dc2626;"><i class="ph-duotone ph-shield-warning"></i></span>
+        <span class="dock-label">Укриття</span>
+      </button>
+    </nav>
+  </footer>
+
+<!-- Firebase SDK (Realtime Database для живого опитування) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+
+  <!-- ПІДКЛЮЧЕННЯ ВСІХ МОДУЛІВ -->
+  <script src="js/drag-drop.js"></script>
+  <script src="js/accessibility.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/widgets/timer.js"></script>
+  <script src="js/widgets/breathing.js"></script>
+  <script src="js/widgets/groups.js"></script>
+  <script src="js/widgets/mood.js"></script>
+  <script src="js/widgets/noise.js"></script>
+  <script src="js/widgets/mascot.js"></script>
+  <script src="js/widgets/media-frame.js"></script>
+  <script src="js/widgets/workspace.js"></script>
+  <script src="js/widgets/tracker.js"></script>
+  <script src="js/widgets/text-box.js"></script>
+  <script src="js/widgets/drawing.js"></script>
+  <script src="js/widgets/audio-studio.js"></script>
+  <script src="js/widgets/poll.js"></script>
+
+  <!-- Логіка масштабування та згортання картки зошита -->
+  <script>
+    let notebookZoom = 1;
+
+    function scaleNotebookWidget(delta) {
+      notebookZoom = Math.min(1.6, Math.max(0.7, +(notebookZoom + delta).toFixed(2)));
+      const body = document.getElementById('notebook-widget-body');
+      const card = document.getElementById('widget-lesson-header');
+      if (body) {
+        body.style.fontSize = notebookZoom + 'em';
+      }
+      if (card) {
+        card.style.width = Math.round(520 * notebookZoom) + 'px';
+      }
+    }
+
+    function toggleNotebookCollapse() {
+      const body = document.getElementById('notebook-widget-body');
+      const btn = document.getElementById('notebook-collapse-btn');
+      if (!body || !btn) return;
+      const isHidden = body.classList.toggle('hidden');
+      btn.textContent = isHidden ? '▼' : '▲';
+    }
+  </script>
+</body>
+</html>
