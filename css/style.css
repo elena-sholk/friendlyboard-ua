@@ -1,0 +1,880 @@
+/* Підключення українського шкільного шрифту Propysy */
+@font-face {
+  font-family: 'Propysy';
+  src: url('../assets/fonts/Propysy-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Propysy';
+  src: url('../assets/fonts/Propysy-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* ==========================================================================
+1. КОЛЬОРОВІ ЗМІННІ ТА ТЕМИ ОФОРМЛЕННЯ ДОШКИ
+   ========================================================================== */
+:root {
+  --bg-color: #f4f7f6;
+  --header-bg: rgba(255, 255, 255, 0.94);
+  --card-bg: #ffffff;
+  --primary-color: #4a7c59;
+  --text-color: #2c3e50;
+  --accent-soft: #e8f5e9;
+  --notebook-ink: #1e3a8a;
+  --safety-color: #d9534f;
+  --border-radius: 16px;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* Тема 2: Тепла пастельна */
+body.theme-warm {
+  --bg-color: #fdf6e3;
+  --header-bg: rgba(255, 253, 247, 0.95);
+  --card-bg: #fffdf7;
+  --primary-color: #b58900;
+  --text-color: #433422;
+  --accent-soft: #f5ebd6;
+  --notebook-ink: #5c4033;
+}
+
+/* Тема 3: Темна затишна */
+body.theme-dark {
+  --bg-color: #1e242b;
+  --header-bg: rgba(40, 48, 57, 0.95);
+  --card-bg: #283039;
+  --primary-color: #6ab04c;
+  --text-color: #ecf0f1;
+  --accent-soft: #34404c;
+  --notebook-ink: #93c5fd;
+}
+
+/* Спеціальний режим для дітей з порушенням зору (висока контрастність) */
+body.monochrome-mode {
+  filter: grayscale(100%) contrast(115%);
+}
+/* ==========================================================================
+   ЯСКРАВІ ДИТЯЧІ ТЕМИ ОФОРМЛЕННЯ (ФОН + СТИЛЬ ВІДЖЕТІВ)
+   ========================================================================== */
+
+/* Тема 4: Космічна подорож */
+body.theme-cosmos {
+  --bg-color: #0b0f29;
+  --header-bg: rgba(15, 21, 56, 0.9);
+  --card-bg: rgba(20, 27, 68, 0.9);
+  --primary-color: #38bdf8;
+  --text-color: #f0f9ff;
+  --accent-soft: rgba(56, 189, 248, 0.22);
+  --notebook-ink: #7dd3fc;
+
+  background-color: #0b0f29;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, #ffffff, transparent),
+    radial-gradient(2px 2px at 28% 72%, #fde047, transparent),
+    radial-gradient(1.5px 1.5px at 45% 32%, #ffffff, transparent),
+    radial-gradient(2.5px 2.5px at 68% 15%, #7dd3fc, transparent),
+    radial-gradient(1.5px 1.5px at 82% 64%, #ffffff, transparent),
+    radial-gradient(2px 2px at 91% 28%, #f472b6, transparent),
+    radial-gradient(1.5px 1.5px at 18% 85%, #ffffff, transparent),
+    radial-gradient(2px 2px at 56% 88%, #38bdf8, transparent),
+    radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.35), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.28), transparent 50%),
+    linear-gradient(135deg, #070b1e 0%, #15123b 50%, #0b1d3a 100%);
+  background-attachment: fixed;
+}
+
+body.theme-cosmos .widget,
+body.theme-cosmos .notebook-widget,
+body.theme-cosmos .dock,
+body.theme-cosmos .page-switcher-bar {
+  background: rgba(18, 25, 66, 0.88) !important;
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 18px rgba(56, 189, 248, 0.22) !important;
+  color: #f0f9ff;
+}
+
+body.theme-cosmos .widget-header,
+body.theme-cosmos .notebook-widget-header {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.32), rgba(14, 165, 233, 0.28)) !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35) !important;
+  color: #bae6fd;
+}
+
+/* Тема 5: Казкові джунглі */
+body.theme-jungle {
+  --bg-color: #dcfce7;
+  --header-bg: rgba(240, 253, 244, 0.94);
+  --card-bg: #ffffff;
+  --primary-color: #16a34a;
+  --text-color: #14532d;
+  --accent-soft: #bbf7d0;
+  --notebook-ink: #15803d;
+
+  background-image:
+    radial-gradient(circle at 10% 15%, rgba(163, 230, 53, 0.45), transparent 40%),
+    radial-gradient(circle at 90% 85%, rgba(34, 197, 94, 0.35), transparent 45%),
+    linear-gradient(135deg, #ecfccb 0%, #dcfce7 50%, #d1fae5 100%);
+  background-attachment: fixed;
+}
+
+body.theme-jungle .widget,
+body.theme-jungle .notebook-widget,
+body.theme-jungle .dock,
+body.theme-jungle .page-switcher-bar {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 2px solid #4ade80 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 24px rgba(22, 101, 52, 0.14) !important;
+}
+
+body.theme-jungle .widget-header,
+body.theme-jungle .notebook-widget-header {
+  background: linear-gradient(90deg, #dcfce7, #fef9c3) !important;
+  border-bottom: 1.5px solid #86efac !important;
+  color: #14532d;
+}
+
+/* Тема 6: Цукеркова країна (яскрава пастель для початкової школи) */
+body.theme-candy {
+  --bg-color: #fdf2f8;
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --card-bg: #ffffff;
+  --primary-color: #db2777;
+  --text-color: #500724;
+  --accent-soft: #fce7f3;
+  --notebook-ink: #9d174d;
+
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(244, 114, 182, 0.32), transparent 42%),
+    radial-gradient(circle at 85% 25%, rgba(192, 132, 252, 0.32), transparent 45%),
+    radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.25), transparent 45%),
+    linear-gradient(135deg, #fce7f3 0%, #f3e8ff 50%, #fef3c7 100%);
+  background-attachment: fixed;
+}
+
+body.theme-candy .widget,
+body.theme-candy .notebook-widget,
+body.theme-candy .dock,
+body.theme-candy .page-switcher-bar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 2px solid #f472b6 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 10px 26px rgba(219, 39, 119, 0.14) !important;
+}
+
+body.theme-candy .widget-header,
+body.theme-candy .notebook-widget-header {
+  background: linear-gradient(90deg, #fce7f3, #f3e8ff) !important;
+  border-bottom: 1.5px solid #f9a8d4 !important;
+  color: #831843;
+}
+
+/* Тема 7: Підводний світ */
+body.theme-ocean {
+  --bg-color: #e0f2fe;
+  --header-bg: rgba(240, 249, 255, 0.92);
+  --card-bg: #ffffff;
+  --primary-color: #0284c7;
+  --text-color: #0c4a6e;
+  --accent-soft: #bae6fd;
+  --notebook-ink: #0369a1;
+
+  background-image:
+    radial-gradient(circle at 25% 15%, rgba(56, 189, 248, 0.38), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(45, 212, 191, 0.35), transparent 45%),
+    linear-gradient(180deg, #e0f2fe 0%, #bae6fd 55%, #99f6e4 100%);
+  background-attachment: fixed;
+}
+
+body.theme-ocean .widget,
+body.theme-ocean .notebook-widget,
+body.theme-ocean .dock,
+body.theme-ocean .page-switcher-bar {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px);
+  border: 2px solid #38bdf8 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 26px rgba(2, 132, 199, 0.16) !important;
+}
+
+body.theme-ocean .widget-header,
+body.theme-ocean .notebook-widget-header {
+  background: linear-gradient(90deg, #e0f2fe, #ccfbf1) !important;
+  border-bottom: 1.5px solid #7dd3fc !important;
+  color: #0c4a6e;
+}
+
+/* ==========================================================================
+2. БАЗОВІ НАЛАШТУВАННЯ СТОРІНКИ ТА ДОПОМІЖНІ КЛАСИ
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-color);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--text-color);
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.hidden {
+  display: none !important;
+}
+
+
+/* ==========================================================================
+3. ВЕРХНЯ КОМПАКТНА ШАПКА (ЗАКРІПЛЕНА ПРИ ПРОКРУТЦІ)
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 600;
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
+  height: 58px;
+  padding: 8px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  gap: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+
+.logo-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.logo-icon {
+  font-size: 1.5rem;
+}
+
+.logo-title strong {
+  color: var(--primary-color);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.accessibility-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-color);
+  padding: 4px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.btn-acc {
+  background: transparent;
+  color: var(--text-color);
+  border: none;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-acc:hover,
+.btn-acc.active {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+
+/* ==========================================================================
+4. МОБІЛЬНИЙ ВІДЖЕТ «ЗАПИС У ЗОШИТІ» (ДАТА, РОБОТА, ТЕМА, НОТАТКА)
+   ========================================================================== */
+.notebook-widget {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(30, 58, 138, 0.14);
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(30, 58, 138, 0.09);
+  transition: width 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.theme-warm .notebook-widget {
+  background: rgba(255, 253, 247, 0.95);
+  border-color: rgba(92, 64, 51, 0.18);
+}
+
+body.theme-dark .notebook-widget {
+  background: rgba(40, 48, 57, 0.95);
+  border-color: rgba(147, 197, 253, 0.2);
+}
+
+.notebook-widget-header {
+  padding: 6px 12px;
+  background: rgba(30, 58, 138, 0.04);
+  border-bottom: 1px solid rgba(30, 58, 138, 0.08);
+  cursor: grab;
+}
+
+.notebook-widget-header:active {
+  cursor: grabbing;
+}
+
+.notebook-widget-body {
+  padding: 18px 24px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 51px,
+    rgba(59, 130, 246, 0.12) 52px
+  );
+}
+
+.nb-line {
+  width: 100%;
+  text-align: center;
+}
+
+/* Рядок 1 (Дата) і Рядок 2 (Вид роботи) — прописним шрифтом Propysy */
+.nb-line-propysy {
+  padding-top: 4px;
+}
+
+.nb-editable-propysy {
+  display: inline-block;
+  font-family: 'Propysy', 'Marck Script', cursive;
+  font-size: 1.9em;
+  font-weight: 400;
+  color: var(--notebook-ink);
+  line-height: 1.55;
+  letter-spacing: 0.4px;
+  font-feature-settings: "liga" 1, "calt" 1;
+  padding: 2px 12px;
+  border-radius: 8px;
+  outline: none;
+  cursor: text;
+  min-width: 160px;
+  transition: background-color 0.2s;
+}
+
+.nb-editable-propysy:hover,
+.nb-editable-propysy:focus {
+  background: rgba(59, 130, 246, 0.08);
+}
+
+/* Рядок 3: Тема уроку — також прописним шрифтом Propysy */
+.nb-topic-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.nb-topic-label {
+  font-family: 'Propysy', 'Marck Script', cursive;
+  font-size: 1.85em;
+  font-weight: 400;
+  color: var(--notebook-ink);
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+.nb-topic-field {
+  font-family: 'Propysy', 'Marck Script', cursive;
+  font-size: 1.9em;
+  font-weight: 400;
+  color: var(--notebook-ink);
+  min-width: 260px;
+  max-width: 100%;
+  padding: 2px 12px;
+  border-bottom: 2px dashed rgba(30, 58, 138, 0.3);
+  outline: none;
+  text-align: center;
+  cursor: text;
+  line-height: 1.55;
+  font-feature-settings: "liga" 1, "calt" 1;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+body.theme-dark .nb-topic-field {
+  border-bottom-color: rgba(147, 197, 253, 0.4);
+}
+
+.nb-topic-field:focus {
+  border-bottom-style: solid;
+  border-bottom-color: var(--primary-color);
+  background: rgba(74, 124, 89, 0.08);
+  border-radius: 6px 6px 0 0;
+}
+
+.nb-topic-field:empty::before {
+  content: attr(data-placeholder);
+  font-family: 'Nunito', sans-serif;
+  opacity: 0.45;
+  font-size: 0.55em;
+  font-weight: 600;
+}
+
+/* Рядок 4: Додаткова нотатка вчителя (також каліграфічним шрифтом) */
+.nb-extra-line {
+  margin-top: 4px;
+}
+
+.nb-extra-field {
+  font-family: 'Propysy', 'Marck Script', cursive;
+  font-size: 1.65em;
+  font-weight: 400;
+  color: var(--notebook-ink);
+  padding: 6px 12px 2px 12px;
+  border-radius: 8px;
+  outline: none;
+  cursor: text;
+  line-height: 1.95;
+  min-height: 32px;
+  font-feature-settings: "liga" 1, "calt" 1;
+  transition: background-color 0.2s;
+}
+
+.nb-extra-field:hover,
+.nb-extra-field:focus {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.nb-extra-field:empty::before {
+  content: attr(data-placeholder);
+  font-family: 'Nunito', sans-serif;
+  opacity: 0.42;
+  font-size: 0.55em;
+  font-style: italic;
+}
+
+
+/* ==========================================================================
+5. ЛІНІЙКА ДЛЯ ЧИТАННЯ (ДОПОМОГА ПРИ ДИСЛЕКСІЇ ТА КОНЦЕНТРАЦІЇ)
+   ========================================================================== */
+.reading-guide {
+  position: fixed;
+  left: 0;
+  width: 100vw;
+  height: 54px;
+  background: rgba(255, 235, 59, 0.18);
+  border-top: 2px solid var(--primary-color);
+  border-bottom: 2px solid var(--primary-color);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 900;
+}
+
+
+/* ==========================================================================
+6. РОБОЧЕ ПОЛОТНО ДОШКИ (ПРОКРУЧУВАНИЙ ВНИЗ БЕЗМЕЖНИЙ АРКУШ)
+   ========================================================================== */
+.board-canvas {
+  position: relative;
+  width: 100%;
+  min-height: 2400px;
+  padding-bottom: 140px;
+  z-index: 10;
+}
+
+
+/* ==========================================================================
+7. НИЖНЯ ПАНЕЛЬ ІНСТРУМЕНТІВ (DOCK-ПАНЕЛЬ ПО ЦЕНТРУ ЕКРАНА)
+   ========================================================================== */
+.dock-container {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  pointer-events: none;
+}
+
+.dock {
+  pointer-events: auto;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  padding: 8px 14px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.dock-item {
+  background: transparent;
+  color: var(--text-color);
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  padding: 6px 6px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.dock-item:hover {
+  background: var(--accent-soft);
+  transform: translateY(-2px);
+}
+
+.dock-icon {
+  font-size: 1.7rem;
+  line-height: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 3px;
+  transition: transform 0.2s ease;
+}
+
+.dock-item:hover .dock-icon {
+  transform: scale(1.1);
+}
+
+.dock-icon-img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 3px;
+  transition: transform 0.2s ease;
+}
+
+.dock-item:hover .dock-icon-img {
+  transform: scale(1.1);
+}
+
+.dock-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+
+/* ==========================================================================
+8. ПЕРЕМИКАЧ СТОРІНОК УРОКУ (У ПРАВОМУ НИЖНЬОМУ КУТІ)
+   ========================================================================== */
+.page-switcher-bar {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
+  padding: 6px 12px;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.page-nav-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--text-color);
+  transition: background 0.15s;
+}
+
+.page-nav-btn:hover {
+  background: var(--accent-soft);
+}
+
+.page-indicator-text {
+  font-weight: 700;
+  font-size: 0.9rem;
+  min-width: 38px;
+  text-align: center;
+}
+
+.page-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(0, 0, 0, 0.15);
+  margin: 0 2px;
+}
+
+.page-add-btn {
+  color: var(--primary-color);
+  font-size: 0.85rem;
+}
+
+
+/* ==========================================================================
+9. ПАЛІТРА ВИБОРУ ФОНУ РОБОЧОГО СТОЛУ
+   ========================================================================== */
+.bg-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bg-preset {
+  height: 48px;
+  border-radius: 10px;
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.bg-preset:hover {
+  transform: scale(1.06);
+  border-color: var(--primary-color);
+}
+
+
+/* ==========================================================================
+13. ВІДЖЕТ 9: ДОВІЛЬНИЙ ТЕКСТОВИЙ НАПИС НА ДОШЦІ (ЧИСТИЙ РЕЖИМ)
+   ========================================================================== */
+.text-box-widget {
+  min-width: 220px;
+  min-height: 95px;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.text-widget-header {
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.05);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.text-box-widget:hover .text-widget-header,
+.text-box-widget:focus-within .text-widget-header,
+.text-box-widget.is-editing .text-widget-header {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.text-box-widget:not(:hover):not(:focus-within):not(.is-editing) {
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.text-box-widget:not(:hover):not(:focus-within):not(.is-editing) .w-corner-se::after {
+  opacity: 0;
+}
+
+.text-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.txt-tool-select {
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 6px;
+  padding: 2px 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: #ffffff;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.txt-tool-btn {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.txt-tool-btn:hover {
+  background: var(--accent-soft);
+}
+
+.txt-size-badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  min-width: 20px;
+  text-align: center;
+}
+
+.txt-color-picker {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.txt-bg-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  padding: 0;
+}
+
+.txt-bg-transparent {
+  font-size: 0.65rem;
+  line-height: 14px;
+  background: #f8fafc;
+}
+
+.text-widget-body {
+  padding: 6px 16px 14px 16px;
+}
+
+.text-widget-editor {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  line-height: 1.38;
+  word-break: break-word;
+  cursor: text;
+  user-select: text;
+}
+
+.text-widget-editor:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.42;
+  font-style: italic;
+}
+
+
+/* ==========================================================================
+14. ВИПАДАЮЧЕ МЕНЮ ТЕМИ ТА КНОПКИ ФАЙЛУ УРОКУ В ШАПЦІ
+   ========================================================================== */
+.acc-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(128, 128, 128, 0.25);
+  margin: 0 4px;
+}
+
+.btn-acc-danger:hover {
+  background: var(--safety-color);
+  color: #ffffff;
+}
+
+.theme-dropdown-wrapper {
+  position: relative;
+}
+
+.theme-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 255px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 16px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+  padding: 8px;
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.theme-menu-section-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  opacity: 0.6;
+  padding: 6px 10px 4px 10px;
+}
+
+.theme-menu-divider {
+  height: 1px;
+  background: rgba(128, 128, 128, 0.2);
+  margin: 5px 4px;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: transparent;
+  color: var(--text-color);
+  border: none;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.theme-option:hover {
+  background: var(--accent-soft);
+}
+
+.theme-option.active {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--primary-color);
+}
+
+.theme-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
