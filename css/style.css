@@ -515,30 +515,76 @@ body.theme-dark .nb-topic-field {
   z-index: 10;
 }
 
-
 /* ==========================================================================
-7. НИЖНЯ ПАНЕЛЬ ІНСТРУМЕНТІВ (DOCK-ПАНЕЛЬ ПО ЦЕНТРУ ЕКРАНА)
+7. НИЖНЯ ПАНЕЛЬ ІНСТРУМЕНТІВ (DOCK-ПАНЕЛЬ З ПРОКРУТКОЮ ТА МОБІЛЬНИМ МЕНЮ)
    ========================================================================== */
 .dock-container {
   position: fixed;
-  bottom: 14px;
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 500;
   pointer-events: none;
+  max-width: calc(100vw - 260px);
+}
+
+.dock-wrapper {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  padding: 6px 8px;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  max-width: 100%;
 }
 
 .dock {
-  pointer-events: auto;
-  background: var(--header-bg);
-  backdrop-filter: blur(12px);
-  padding: 8px 14px;
-  border-radius: 22px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  gap: 4px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  padding: 2px 4px;
+}
+
+.dock::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+.dock-scroll-arrow {
+  background: var(--bg-color);
+  color: var(--text-color);
   border: 1px solid rgba(0, 0, 0, 0.08);
+  width: 26px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.dock-scroll-arrow:hover {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.dock-scroll-left {
+  margin-right: 4px;
+}
+
+.dock-scroll-right {
+  margin-left: 4px;
 }
 
 .dock-item {
@@ -549,8 +595,9 @@ body.theme-dark .nb-topic-field {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 64px;
-  padding: 6px 6px;
+  min-width: 62px;
+  flex-shrink: 0;
+  padding: 5px 6px;
   border-radius: 14px;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.15s ease;
@@ -562,13 +609,13 @@ body.theme-dark .nb-topic-field {
 }
 
 .dock-icon {
-  font-size: 1.7rem;
-  line-height: 36px;
-  height: 36px;
+  font-size: 1.65rem;
+  line-height: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
   transition: transform 0.2s ease;
 }
 
@@ -576,40 +623,39 @@ body.theme-dark .nb-topic-field {
   transform: scale(1.1);
 }
 
-.dock-icon-img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-  display: block;
-  margin-bottom: 3px;
-  transition: transform 0.2s ease;
-}
-
-.dock-item:hover .dock-icon-img {
-  transform: scale(1.1);
-}
-
 .dock-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
+/* Кнопка гамбургер-меню прихована на широких екранах */
+.mobile-dock-toggle {
+  display: none;
+}
+
+.mobile-dock-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  z-index: 540;
+}
+
 
 /* ==========================================================================
-8. ПЕРЕМИКАЧ СТОРІНОК УРОКУ (У ПРАВОМУ НИЖНЬОМУ КУТІ)
+8. ПЕРЕМИКАЧ СТОРІНОК УРОКУ (КОМПАКТНИЙ У ПРАВОМУ НИЖНЬОМУ КУТІ)
    ========================================================================== */
 .page-switcher-bar {
   position: fixed;
-  right: 20px;
-  bottom: 18px;
-  z-index: 500;
+  right: 12px;
+  bottom: 14px;
+  z-index: 510;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   background: var(--header-bg);
   backdrop-filter: blur(10px);
-  padding: 6px 12px;
+  padding: 5px 8px;
   border-radius: 14px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -619,9 +665,9 @@ body.theme-dark .nb-topic-field {
   background: transparent;
   border: none;
   cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 700;
-  padding: 4px 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 4px 6px;
   border-radius: 8px;
   color: var(--text-color);
   transition: background 0.15s;
@@ -632,24 +678,24 @@ body.theme-dark .nb-topic-field {
 }
 
 .page-indicator-text {
-  font-weight: 700;
-  font-size: 0.9rem;
-  min-width: 38px;
+  font-weight: 800;
+  font-size: 0.82rem;
+  min-width: 30px;
   text-align: center;
 }
 
 .page-divider {
   width: 1px;
-  height: 18px;
+  height: 16px;
   background: rgba(0, 0, 0, 0.15);
   margin: 0 2px;
 }
 
 .page-add-btn {
   color: var(--primary-color);
-  font-size: 0.85rem;
+  font-size: 1rem;
+  padding: 2px 7px;
 }
-
 
 /* ==========================================================================
 9. ПАЛІТРА ВИБОРУ ФОНУ РОБОЧОГО СТОЛУ
@@ -877,4 +923,273 @@ body.theme-dark .nb-topic-field {
   border-radius: 50%;
   border: 2px solid rgba(0, 0, 0, 0.2);
   flex-shrink: 0;
+}
+
+/* =========================================================
+   ПРЯМОКУТНА ЛУПА-ПРОЖЕКТОР З РОЗТЯГУВАННЯМ ТА ОПТИЧНИМ ЗУМОМ
+   ========================================================= */
+.magnifier-spotlight {
+  position: fixed;
+  z-index: 9500;
+  background: transparent;
+  border: 3px solid #f59e0b;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.52), inset 0 0 12px rgba(245, 158, 11, 0.25);
+  pointer-events: none;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.magnifier-spotlight.no-dim {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.magnifier-spotlight.zoom-active {
+  border-color: #0284c7;
+}
+
+/* Внутрішній оптичний контейнер, який обрізає збільшене зображення строго по межах рамки */
+.magnifier-lens-viewport {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 9px;
+  position: relative;
+  display: none;
+  pointer-events: none;
+}
+
+.magnifier-lens-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+/* Верхня панель керування та перетягування */
+.magnifier-toolbar {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #1e293b;
+  color: #ffffff;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: grab;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.magnifier-toolbar:active {
+  cursor: grabbing;
+}
+
+.mag-title {
+  font-weight: 700;
+  margin-right: 4px;
+  color: #fbbf24;
+}
+
+.mag-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mag-controls button {
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.mag-controls button:hover,
+.mag-controls button.active {
+  background: #f59e0b;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.mag-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 0 2px;
+}
+
+/* Ручка розтягування рамки в правому нижньому кутку */
+.magnifier-resize-handle {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 22px;
+  height: 22px;
+  background: #f59e0b;
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+  cursor: nwse-resize;
+  pointer-events: auto;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.magnifier-resize-handle::after {
+  content: '↘';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 18px;
+}
+
+
+/* ==========================================================================
+   АДАПТИВНІСТЬ ДЛЯ ПЛАНШЕТІВ ТА ТЕЛЕФОНІВ (МЕНЮ ГАМБУРГЕР + ВІДЖЕТИ)
+   ========================================================================== */
+body.theme-cosmos .dock-wrapper {
+  background: rgba(18, 25, 66, 0.88) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+}
+body.theme-jungle .dock-wrapper {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border: 2px solid #4ade80 !important;
+}
+body.theme-candy .dock-wrapper {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 2px solid #f472b6 !important;
+}
+body.theme-ocean .dock-wrapper {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 2px solid #38bdf8 !important;
+}
+
+@media (max-width: 1180px) {
+  .dock-container {
+    left: 14px;
+    transform: none;
+    max-width: calc(100vw - 155px);
+  }
+}
+
+@media (max-width: 820px) {
+  .app-header {
+    padding: 6px 10px;
+    gap: 6px;
+    height: 52px;
+  }
+
+  /* На гаджетах залишаємо тільки значок логотипа без тексту */
+  .logo-title {
+    display: none;
+  }
+
+  /* Кнопка віджетів у верхньому лівому куті біля логотипа */
+  .mobile-dock-toggle {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary-color);
+    color: #ffffff;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    flex-shrink: 0;
+  }
+
+  /* Компактна панель доступності, тем і збереження праворуч */
+  .accessibility-bar {
+    padding: 3px 5px;
+    gap: 2px;
+    border-radius: 10px;
+  }
+
+  .btn-acc {
+    padding: 4px 6px;
+    font-size: 0.82rem;
+  }
+
+  .acc-divider {
+    margin: 0 2px;
+    height: 16px;
+  }
+
+  /* Спливаюча сітка віджетів відкривається зверху під шапкою */
+  .dock-container {
+    left: 10px;
+    right: 10px;
+    top: 60px;
+    bottom: auto;
+    transform: translateY(-14px);
+    max-width: none;
+    width: auto;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 650;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  }
+
+  .dock-container.mobile-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .dock-scroll-arrow {
+    display: none;
+  }
+
+  .dock-wrapper {
+    padding: 12px;
+    border-radius: 18px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+  }
+
+  .dock {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 100%;
+    overflow-x: visible;
+  }
+
+  .dock-item {
+    min-width: 0;
+    padding: 8px 4px;
+    background: rgba(128, 128, 128, 0.06);
+  }
+
+  /* Адаптація вікон віджетів під екран смартфона/планшета */
+  .widget,
+  .notebook-widget {
+    max-width: calc(100vw - 20px) !important;
+  }
+
+  #widget-camera-poll .widget-body > div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 440px) {
+  .dock {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .mobile-dock-toggle span {
+    display: none; /* На дуже вузьких телефонах лишаємо тільки іконку сітки */
+  }
 }

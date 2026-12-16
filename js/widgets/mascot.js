@@ -4,7 +4,7 @@
 const mascots = {
   owl: { icon: '🦉', name: 'Совенятко Рада', greeting: 'Привіт! Я Совенятко Рада. Введи тему уроку — і я підказуватиму цікаві факти!' },
   fox: { icon: '🦊', name: 'Лисеня Затишок', greeting: 'Привіт! Я Лисеня Затишок. Допоможу пояснити складне простими словами!' },
-  cat: { icon: '🐱', name: 'Котик Мурчик', greeting: 'Мур-мяу! Готовий створити візуальні картки чи веселу вікторину!' },
+  cat: { icon: '🐱', name: 'Котик Мурчик', greeting: 'Мур-мяу! Готовий створити візуальні картки, малюнок чи веселу вікторину!' },
   dog: { icon: '🐶', name: 'Песик Патрон', greeting: 'Гав! Тримаймо стрій — створимо чіткий покроковий план уроку!' }
 };
 
@@ -277,7 +277,7 @@ async function updateTopicHintsInBackground(topic) {
 }
 
 // ==========================================================================
-// 5. СТВОРЕННЯ ДИНАМІЧНИХ ШІ-КАРТОК ТА ВІКТОРИНИ НА ПОЛОТНІ ДОШКИ
+// 5. СТВОРЕННЯ ДИНАМІЧНИХ ШІ-КАРТОК, ІЛЮСТРАЦІЙ ТА ВІКТОРИНИ НА ДОШЦІ
 // ==========================================================================
 function spawnAiBoardWindow(title, bodyHtml, width = '460px') {
   generatedAiWindowCounter++;
@@ -316,7 +316,7 @@ async function runMascotAiAction(actionType) {
   const userText = (inputEl ? inputEl.value.trim() : '') || (headerTopicEl ? headerTopicEl.textContent.trim() : '');
 
   if (!userText && actionType !== 'warmup') {
-    alert('Введіть тему уроку в шапці дошки або у полі помічника!');
+    alert('Введіть запитання або тему уроку у полі помічника чи в шапці дошки!');
     return;
   }
 
@@ -329,7 +329,49 @@ async function runMascotAiAction(actionType) {
   }
 
   try {
-    if (actionType === 'quiz') {
+    if (actionType === 'ask_text') {
+      // Вільний запит учителя — відповідь одразу створюється як редаговане текстове вікно на дошці!
+      const prompt = `Пиши грамотною українською мовою для шкільного уроку. Дай чітку, корисну та готову для показу учням відповідь на запит учителя: "${userText}". Не пиши вступних фраз на кшталт "Ось відповідь", одразу пиши сам зміст (текст, завдання, приклади чи пояснення).`;
+      const reply = await requestMascotGemini(prompt);
+      const formattedHtml = reply
+        .trim()
+        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+        .replace(/\n/g, '<br>');
+
+      if (typeof createTextWidget === 'function') {
+        createTextWidget({
+          html: formattedHtml,
+          width: '480px',
+          height: '260px',
+          fontSize: '22'
+        });
+      } else {
+        spawnAiBoardWindow(`📝 ${userText.slice(0, 28)}`, `<div class="ai-inclusive-text">${formattedHtml}</div>`, '480px');
+      }
+    } else if (actionType === 'illustration') {
+      // Генерація наочної векторної ілюстрації або навчальної схеми (SVG) прямо на дошку
+      const prompt = `Ти дизайнер освітньої інфографіки для дітей. Створи яскраву, зрозумілу та охайну векторну ілюстрацію або навчальну схему у форматі SVG на тему: "${userText}".
+Вимоги:
+1. Використовуй viewBox="0 0 600 380" width="100%" height="auto".
+2. Світлий приємний фон (наприклад #f8fafc або м'який градієнт), округлі форми, гармонійні кольори, великі чіткі підписи українською мовою (font-family="sans-serif", font-weight="bold").
+3. Поверни ЛИШЕ чистий код <svg ...>...</svg> без жодних пояснень чи markdown-обгорток.`;
+
+      let rawSvg = await requestMascotGemini(prompt);
+      rawSvg = rawSvg.replace(/```xml/gi, '').replace(/```svg/gi, '').replace(/```/g, '').trim();
+      const svgStart = rawSvg.indexOf('<svg');
+      const svgEnd = rawSvg.lastIndexOf('</svg>');
+      if (svgStart === -1 || svgEnd === -1) {
+        throw new Error('Не вдалося сформувати малюнок. Спробуйте уточнити запит.');
+      }
+      const cleanSvg = rawSvg.slice(svgStart, svgEnd + 6);
+
+      const svgContainerHtml = `
+        <div style="background:#ffffff; border-radius:12px; padding:8px; border:1px solid #e2e8f0; display:flex; justify-content:center; align-items:center;">
+          ${cleanSvg}
+        </div>
+      `;
+      spawnAiBoardWindow(`🎨 Ілюстрація: ${userText.slice(0, 26)}`, svgContainerHtml, '540px');
+    } else if (actionType === 'quiz') {
       const prompt = `Пиши грамотною літературною українською мовою. Ти вчитель Нової української школи. Створи ${selectedQuizCount} цікавих тестових запитань з теми: "${userText}".
 Поверни відповідь СУВОРО у форматі чистого JSON-масиву без жодних додаткових слів чи markdown:
 [{"question":"Текст запитання?","options":["Варіант 1","Варіант 2","Варіант 3"],"correct":0}]`;
@@ -339,7 +381,7 @@ async function runMascotAiAction(actionType) {
       const questions = JSON.parse(raw);
       createQuizBoardWindow(userText, questions);
     } else if (actionType === 'cards') {
-      const prompt = `Пиши грамотною українською мовою. Ти фахівець з інклюзивної освіти та початкової школи. Розбий тему або правило "${userText}" на 3 або 4 яскраві візуальні картки-підказки для дітей.
+      const prompt = `Пиши грамотною українською мовою. Ти вчитель початкової та базової школи. Розбий тему або правило "${userText}" на 3 або 4 яскраві візуальні картки-підказки для дітей.
 Поверни відповідь СУВОРО у форматі чистого JSON-масиву без markdown:
 [{"emoji":"🔒","title":"Короткий заголовок (2-3 слова)","text":"Просте пояснення одним коротким реченням."}]`;
 
@@ -360,7 +402,7 @@ async function runMascotAiAction(actionType) {
       `;
       spawnAiBoardWindow(`🃏 Візуальні картки: ${userText.slice(0, 28)}`, cardsHtml, '540px');
     } else if (actionType === 'steps') {
-      const prompt = `Пиши грамотною українською мовою. Ти асистент вчителя в інклюзивному класі. Перетвори це завдання або тему "${userText}" на чіткий покроковий алгоритм дій для учня (3-4 кроки).
+      const prompt = `Пиши грамотною українською мовою. Ти асистент вчителя. Перетвори це завдання або тему "${userText}" на чіткий покроковий алгоритм дій для учня (3-4 кроки).
 Поверни відповідь СУВОРО у форматі чистого JSON-масиву без markdown:
 [{"step":1,"emoji":"👀","action":"Що саме зробити на цьому кроці простими словами"}]`;
 
@@ -382,10 +424,10 @@ async function runMascotAiAction(actionType) {
       `;
       spawnAiBoardWindow('🪜 Покроковий план', stepsHtml, '440px');
     } else if (actionType === 'simplify') {
-      const prompt = `Пиши грамотною літературною українською мовою без англійських слів. Ти фахівець з інклюзивної освіти. Адаптуй цей текст для дитини з дислексією або особливими освітніми потребами (ООП): використай короткі речення, прості зрозумілі слова, виділи головні поняття через **жирний текст**. Текст: "${userText}"`;
+      const prompt = `Пиши грамотною літературною українською мовою без англійських слів. Зроби цей текст максимально доступним, легким для читання та зрозумілим для всіх школярів: використай короткі речення, прості слова, виділи головні поняття через **жирний текст**. Текст: "${userText}"`;
       const reply = await requestMascotGemini(prompt);
       const formatted = reply.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
-      spawnAiBoardWindow('🧩 Адаптований текст (ООП)', `<div class="ai-inclusive-text">${formatted}</div>`, '460px');
+      spawnAiBoardWindow('🧩 Коротко і зрозуміло', `<div class="ai-inclusive-text">${formatted}</div>`, '460px');
     } else if (actionType === 'explain') {
       const prompt = `Пиши грамотною літературною українською мовою без англійських слів і суржику. Поясни тему або запитання "${userText}" дуже простою, дружньою мовою для школярів у 3-4 коротких реченнях із яскравим життєвим прикладом. Важливі слова виділи через **жирний шрифт**.`;
       const reply = await requestMascotGemini(prompt);
@@ -419,7 +461,7 @@ async function runMascotAiAction(actionType) {
 
     if (statusEl) statusEl.classList.add('hidden');
     closeMascotAiPanel();
-    showMascotMessage('Готово! Я відкрив картку на дошці ✨', 4000);
+    showMascotMessage('Готово! Я додав матеріал на дошку ✨', 4000);
   } catch (err) {
     if (statusEl) {
       statusEl.innerHTML = `<span style="color:#b91c1c;">⚠️ ${err.message}</span>`;
@@ -552,6 +594,12 @@ window.addEventListener('DOMContentLoaded', () => {
     promptInput.addEventListener('blur', () => {
       if (promptInput.value.trim()) {
         updateTopicHintsInBackground(promptInput.value.trim());
+      }
+    });
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        runMascotAiAction('ask_text');
       }
     });
   }

@@ -1,18 +1,26 @@
 let mediaWindowCounter = 0;
 
-// Головна функція, яка створює нове вікно матеріалів
-function createMediaWidget() {
+// Головна функція, яка створює нове вікно матеріалів (може приймати збережені дані)
+function createMediaWidget(savedData = null) {
   mediaWindowCounter++;
-  const widgetId = `widget-media-${mediaWindowCounter}`;
+  const widgetId = (savedData && savedData.id) ? savedData.id : `widget-media-${mediaWindowCounter}`;
   const canvas = document.getElementById('board-canvas');
+  if (!canvas) return;
+
+  // Оновлюємо лічильник, щоб нові вікна не дублювали ID після завантаження файлу
+  const idMatch = widgetId.match(/widget-media-(\d+)/);
+  if (idMatch) {
+    const num = parseInt(idMatch[1], 10);
+    if (num >= mediaWindowCounter) mediaWindowCounter = num;
+  }
 
   const widget = document.createElement('div');
   widget.id = widgetId;
   widget.className = 'widget media-widget';
 
   const offset = (mediaWindowCounter % 6) * 25;
-  widget.style.top = (50 + offset) + 'px';
-  widget.style.left = (50 + offset) + 'px';
+  widget.style.top = (savedData && savedData.top) ? savedData.top : `${50 + offset}px`;
+  widget.style.left = (savedData && savedData.left) ? savedData.left : `${50 + offset}px`;
   widget.style.zIndex = 100 + mediaWindowCounter;
 
   widget.innerHTML = `
@@ -56,6 +64,18 @@ function createMediaWidget() {
   if (typeof makeWidgetsDraggable === 'function') {
     makeWidgetsDraggable();
   }
+
+  // Якщо відновлюємо збережене посилання з .fboard або іншої сторінки
+  if (savedData && savedData.originalUrl) {
+    const input = document.getElementById(`${widgetId}-url`);
+    if (input) input.value = savedData.originalUrl;
+    loadMediaFromUrl(widgetId);
+    if (savedData.width) widget.style.width = savedData.width;
+    if (savedData.height) widget.style.height = savedData.height;
+  } else if (savedData) {
+    if (savedData.width) widget.style.width = savedData.width;
+    if (savedData.height) widget.style.height = savedData.height;
+  }
 }
 
 // 1. Завантаження за посиланням (YouTube, Shorts, Google Docs/Slides)
@@ -73,6 +93,10 @@ function loadMediaFromUrl(widgetId) {
   }
 
   const originalUrl = url;
+  const widget = document.getElementById(widgetId);
+  if (widget) {
+    widget.dataset.originalUrl = originalUrl;
+  }
 
   if (url.includes('youtube.com/watch?v=')) {
     const videoId = url.split('v=')[1].split('&')[0];
@@ -108,6 +132,11 @@ function loadMediaFromUrl(widgetId) {
 function loadMediaFromFile(widgetId, inputElement) {
   const file = inputElement.files && inputElement.files[0];
   if (!file) return;
+
+  const widget = document.getElementById(widgetId);
+  if (widget) {
+    delete widget.dataset.originalUrl;
+  }
 
   const fileUrl = URL.createObjectURL(file);
   const viewer = document.getElementById(`${widgetId}-viewer`);
@@ -158,8 +187,11 @@ function resetMediaWidget(widgetId) {
   document.getElementById(`${widgetId}-setup`).classList.remove('hidden');
 
   const widget = document.getElementById(widgetId);
-  widget.style.width = '360px';
-  widget.style.height = 'auto';
+  if (widget) {
+    delete widget.dataset.originalUrl;
+    widget.style.width = '360px';
+    widget.style.height = 'auto';
+  }
 }
 
 // Видалення вікна при натисканні на хрестик

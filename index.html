@@ -14,6 +14,17 @@
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/widgets.css">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4a7c59">
+  <link rel="apple-touch-icon" href="assets/images/logo.png">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
 </head>
 <body>
 
@@ -24,11 +35,31 @@
   <header class="app-header">
     <!-- Логотип застосунку -->
     <div class="logo">
-      <img src="assets/images/logo.png" alt="Логотип" class="logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
-      <span class="logo-icon" style="display: none; color: #16a34a; font-size: 1.5rem;"><i class="ph-duotone ph-plant"></i></span>
+      <span class="logo-icon" style="display: inline-flex; align-items: center;">
+        <svg width="34" height="34" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Рамка та полотно дошки -->
+          <rect x="2.5" y="4.5" width="27" height="19.5" rx="3.5" fill="#4A7C59" stroke="#2E5A44" stroke-width="2.2"/>
+          <!-- Очі та дружня усмішка -->
+          <circle cx="12" cy="12.5" r="1.4" fill="#FFFFFF"/>
+          <circle cx="20" cy="12.5" r="1.4" fill="#FFFFFF"/>
+          <path d="M12.5 16.5C14 18.5 18 18.5 19.5 16.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Жовта зірочка-іскра в кутку -->
+          <circle cx="24" cy="9" r="1.3" fill="#F4A261"/>
+          <!-- Дерев'яна поличка -->
+          <path d="M5.5 26H26.5" stroke="#E09F5A" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- Кольорові крейди на поличці -->
+          <path d="M9.5 23.6H13.5" stroke="#F4A261" stroke-width="2" stroke-linecap="round"/>
+          <path d="M16.5 23.6H20.5" stroke="#8ECAE6" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
       <span class="logo-title">FriendlyBoard <strong>UA</strong></span>
-    </div>
-
+    
+</div>
+<!-- Кнопка-гамбургер віджетів для телефонів та планшетів (у лівому верхньому куті) -->
+    <button id="mobile-dock-toggle" class="mobile-dock-toggle" onclick="toggleMobileDockMenu()" aria-label="Меню віджетів" title="Віджети">
+      <i class="ph-duotone ph-squares-four"></i>
+      <span>Віджети</span>
+    </button>
     <!-- Панель доступності, вибору стилю та файлів уроку (тільки іконки + підказки) -->
     <div class="header-actions">
       <div class="accessibility-bar" title="Налаштування доступності, стилю та збереження уроку">
@@ -36,6 +67,9 @@
         <button class="btn-acc" onclick="changeFontSize(10)" title="Збільшити шрифт">A+</button>
         <button id="btn-reading-guide" class="btn-acc" onclick="toggleReadingGuide()" title="Лінійка для читання">
           <i class="ph-duotone ph-ruler"></i>
+        </button>
+        <button id="btn-laser-pointer" class="btn-acc" onclick="toggleLaserPointer()" title="Лазерна указка (підсвітити на дошці)">
+          <i class="ph-duotone ph-magic-wand" style="color: #ef4444;"></i>
         </button>
 
         <div class="acc-divider"></div>
@@ -382,6 +416,9 @@
           <button class="bg-preset" style="background: linear-gradient(135deg, #fae8ff, #e0e7ff);" onclick="setBoardBackground('linear-gradient(135deg, #fae8ff, #e0e7ff)')" title="Ніжна лаванда"></button>
           <button class="bg-preset" style="background: #f8fafc;" onclick="setBoardBackground('#f8fafc')" title="Класичний світлий"></button>
           <button class="bg-preset" style="background: linear-gradient(135deg, #ffedd5, #fed7aa);" onclick="setBoardBackground('linear-gradient(135deg, #ffedd5, #fed7aa)')" title="Теплий персик"></button>
+          <button class="bg-preset" style="background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 48%, #fef08a 52%, #fde047 100%);" onclick="setBoardBackground('linear-gradient(180deg, #7dd3fc 0%, #bae6fd 48%, #fef08a 52%, #fde047 100%)')" title="Прапор України"></button>
+          <button class="bg-preset" style="background: linear-gradient(135deg, #38bdf8 0%, #facc15 100%);" onclick="setBoardBackground('linear-gradient(135deg, #38bdf8 0%, #facc15 100%)')" title="Блакитне небо і колосся"></button>
+          <button class="bg-preset" style="background: linear-gradient(135deg, #fff1f2 0%, #fafaf9 50%, #fef2f2 100%);" onclick="setBoardBackground('linear-gradient(135deg, #fff1f2 0%, #fafaf9 50%, #fef2f2 100%)')" title="Білий льон і червона нитка (Вишиванка)"></button>
         </div>
         <div style="margin-top: 12px;">
           <label class="btn-secondary" style="display: block; text-align: center; cursor: pointer; padding: 8px; border-radius: 8px;">
@@ -495,24 +532,57 @@
     </div>
 
     <!-- 10. Режим Укриття -->
-    <div id="widget-safety" class="widget hidden" style="top: 140px; left: 50%; transform: translateX(-50%); width: 420px;">
+    <div id="widget-safety" class="widget hidden" style="top: 120px; left: 50%; transform: translateX(-50%); width: 460px;">
       <div class="widget-header safety-header">
         <span style="display: inline-flex; align-items: center; gap: 8px;">
           <i class="ph-duotone ph-shield-warning" style="font-size: 1.3rem;"></i> АЛГОРИТМ ПІД ЧАС ТРИВОГИ
         </span>
-        <button class="btn-close" onclick="closeWidget('widget-safety')" title="Закрити">✕</button>
+        <button class="btn-close" onclick="stopSafetyShelterMode(); closeWidget('widget-safety')" title="Закрити">✕</button>
       </div>
-      <div class="widget-body">
+      <div class="widget-body" onpointerdown="event.stopPropagation()">
+        <!-- Панель повного контролю озвучки -->
+        <div style="background: rgba(220, 38, 38, 0.07); border: 1px solid rgba(220, 38, 38, 0.22); border-radius: 10px; padding: 10px; margin-bottom: 12px;">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+            <button id="safety-pause-btn" class="btn-primary" style="background: #dc2626; border-color: #dc2626; flex: 1;" onclick="togglePauseEvacuationVoice()">
+              <i class="ph-duotone ph-pause"></i> Пауза
+            </button>
+            <button id="safety-stop-btn" class="btn-secondary" style="flex: 1;" onclick="stopEvacuationVoice()" title="Негайно вимкнути озвучку">
+              <i class="ph-duotone ph-speaker-slash"></i> Вимкнути звук
+            </button>
+            <button class="btn-small" onclick="startEvacuationSequence()" title="Запустити новий випадковий голос спочатку" style="padding: 8px 10px;">
+              <i class="ph-duotone ph-arrows-clockwise"></i>
+            </button>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span id="safety-audio-status" style="font-size: 0.82rem; opacity: 0.85;">
+              Голосовий супровід готовий
+            </span>
+            <button id="safety-automute-btn" class="btn-small" onclick="toggleSafetyAutoMute()" style="font-size: 0.78rem; white-space: nowrap;" title="Чи вмикати голос автоматично при натисканні на «Укриття»">
+              <i class="ph-duotone ph-speaker-high"></i> Автозвук: Увімк.
+            </button>
+          </div>
+        </div>
+
+        <!-- Відкритий текст алгоритму дій для класу -->
         <ul class="safety-steps">
-          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 1. Зберігаємо спокій та зупиняємо роботу.</li>
-          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 2. Беремо особисті речі та воду.</li>
-          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 3. Одягаємо верхній одяг.</li>
-          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 4. Спокійно шикуємося та прямуємо в укриття.</li>
+          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 1. Зберігаємо спокій та припиняємо роботу.</li>
+          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 2. Беремо лише воду та телефон, зошити залишаємо на партах.</li>
+          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 3. Без поспіху та штовханини шикуємося біля дверей.</li>
+          <li><i class="ph-duotone ph-check-circle" style="color: #16a34a;"></i> 4. Спокійно крокуємо за вчителем в укриття.</li>
         </ul>
+
+        <!-- Таймер перебування в укритті + швидкий перехід до дихання -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,0.08);">
+          <span style="font-size: 0.9rem;">⏱️ Час в укритті: <strong id="safety-timer-display">00:00</strong></span>
+          <button class="btn-secondary" style="font-size: 0.82rem; padding: 5px 10px;" onclick="toggleWidget('widget-breathing')">
+            <i class="ph-duotone ph-wind"></i> Дихальна вправа
+          </button>
+        </div>
       </div>
     </div>
 
-<!-- 11. Живе опитування (Firebase + QR) -->
+    <!-- 11. Живе опитування (Firebase + QR) -->
     <div id="widget-poll" class="widget hidden" style="top: 110px; left: 160px; width: 430px;">
       <div class="widget-header">
         <span style="display: inline-flex; align-items: center; gap: 8px;">
@@ -565,6 +635,104 @@
       </div>
     </div>
 
+    <!-- 12. Фізкультхвилинка: Ловець кульок (AR-гра з камерою) -->
+    <div id="widget-warmup" class="widget hidden" style="top: 80px; left: 50%; transform: translateX(-50%); width: 640px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-person-simple-run" style="color: #ec4899; font-size: 1.3rem;"></i> Фізхвилинка: Ловець кульок
+        </span>
+        <button class="btn-close" onclick="stopWarmupGame(); closeWidget('widget-warmup')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body" onpointerdown="event.stopPropagation()" style="padding: 12px;">
+        <!-- Верхня панель рахунку та часу -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px;">
+          <div style="display: flex; gap: 12px; font-size: 1rem; font-weight: 700;">
+            <span style="background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 8px;">🎈 Зловлено: <strong id="warmup-score-val">0</strong></span>
+            <span style="background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 8px;">⏱️ Час: <strong id="warmup-time-val">45 с</strong></span>
+          </div>
+          <div style="display: flex; gap: 4px;">
+            <button class="btn-small warmup-dur-btn active" onclick="setWarmupDuration(45, this)">45 сек</button>
+            <button class="btn-small warmup-dur-btn" onclick="setWarmupDuration(60, this)">60 сек</button>
+          </div>
+        </div>
+
+        <!-- Ігрова сцена з камерою -->
+        <div style="position: relative; width: 100%; height: 380px; border-radius: 12px; overflow: hidden; background: #0f172a;">
+          <video id="warmup-video" playsinline muted style="display: none;"></video>
+          <canvas id="warmup-canvas" style="width: 100%; height: 100%; display: block;"></canvas>
+
+          <!-- Стартовий / фінальний екран поверх сцени -->
+          <div id="warmup-start-overlay" style="position: absolute; inset: 0; background: rgba(15, 23, 42, 0.72); color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;">
+            <h3 id="warmup-overlay-title" style="margin: 0 0 8px; font-size: 1.35rem;">🎈 Рухлива розминка для класу!</h3>
+            <p id="warmup-overlay-sub" style="margin: 0 0 16px; font-size: 0.92rem; max-width: 420px; opacity: 0.9;">
+              Встаньте біля парт, піднімайте руки вгору та вбоки, щоб лопати різнокольорові кульки на екрані!
+            </p>
+            <button id="warmup-start-btn" class="btn-primary" style="background: #ec4899; border-color: #ec4899; font-size: 1rem; padding: 10px 20px;" onclick="startWarmupGame()">
+              <i class="ph-duotone ph-video-camera"></i> Увімкнути камеру і почати
+            </button>
+          </div>
+        </div>
+
+        <div id="warmup-status-msg" style="margin-top: 8px; font-size: 0.82rem; opacity: 0.8; text-align: center;">
+          Натисніть кнопку вище, щоб увімкнути веб-камеру
+        </div>
+      </div>
+    </div>
+
+    <!-- 13. Сканер-опитування через камеру (Кольорові картки + Маркери A/B/C/D) -->
+    <div id="widget-camera-poll" class="widget hidden" style="top: 75px; left: 50%; transform: translateX(-50%); width: 680px;">
+      <div class="widget-header">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <i class="ph-duotone ph-scan" style="color: #0ea5e9; font-size: 1.3rem;"></i> Сканер-опитування (Камера)
+        </span>
+        <button class="btn-close" onclick="stopCameraPoll(); closeWidget('widget-camera-poll')" title="Закрити">✕</button>
+      </div>
+      <div class="widget-body" onpointerdown="event.stopPropagation()" style="padding: 12px;">
+        <!-- Перемикач режимів -->
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+          <div style="display: flex; gap: 6px;">
+            <button id="cp-mode-colors" class="btn-small active" onclick="setCameraPollMode('colors')">🎨 Кольорові картки / Настрій</button>
+            <button id="cp-mode-cards" class="btn-small" onclick="setCameraPollMode('cards')">🔲 Картки A / B / C / D</button>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button id="cp-print-btn" class="btn-small" style="display: none;" onclick="printStudentPollCards()" title="Відкрити картки для друку">🖨️ Картки (1–30)</button>
+            <button id="cp-freeze-btn" class="btn-small" onclick="toggleFreezeColorPoll()"><i class="ph-duotone ph-camera"></i> Зафіксувати кадр</button>
+            <button class="btn-small" onclick="resetCameraPollData()" title="Очистити">🔄 Скинути</button>
+          </div>
+        </div>
+
+        <div id="cp-mode-hint" style="font-size: 0.82rem; color: #475569; margin-bottom: 10px;">
+          Підніміть кольорові картки: 🟢 Зелений 🟡 Жовтий   🔴 Червоний  🔵 Синій
+        </div>
+
+        <!-- Камера + Діаграма відповідей поруч -->
+        <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; align-items: stretch;">
+          <div style="position: relative; height: 250px; border-radius: 10px; overflow: hidden; background: #0f172a;">
+            <video id="cp-video" playsinline muted style="display: none;"></video>
+            <canvas id="cp-canvas" style="width: 100%; height: 100%; display: block;"></canvas>
+
+            <div id="cp-start-overlay" style="position: absolute; inset: 0; background: rgba(15, 23, 42, 0.8); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px;">
+              <p style="margin: 0 0 12px; font-size: 0.9rem;">Наведіть веб-камеру на клас, щоб миттєво зчитати картки учнів без інтернету</p>
+              <button class="btn-primary" style="background: #0ea5e9; border-color: #0ea5e9;" onclick="startCameraPoll()">
+                <i class="ph-duotone ph-video-camera"></i> Увімкнути сканер
+              </button>
+            </div>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 0.92rem;">Результати класу</strong>
+                <span id="cp-total-count" style="font-size: 0.8rem; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 10px; font-weight: 700;">У кадрі: 0</span>
+              </div>
+              <div id="cp-results-bars"></div>
+            </div>
+            <div id="cp-status" style="font-size: 0.78rem; color: #64748b; margin-top: 6px;">Очікування запуску камери</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- ПЕРЕТЯГУВАНИЙ ШІ-ПОМІЧНИК (МАСКОТ) -->
@@ -595,7 +763,7 @@
         <button class="btn-primary" onclick="saveMascotApiKey()">Зберегти</button>
       </div>
 
-      <textarea id="mascot-prompt-input" rows="2" placeholder="Введіть тему уроку, правило або текст..."></textarea>
+      <textarea id="mascot-prompt-input" rows="2" placeholder="Запитайте щось, введіть тему уроку або опишіть малюнок..."></textarea>
 
       <div class="mascot-quiz-settings">
         <span>Запитань у вікторині:</span>
@@ -606,10 +774,11 @@
 
       <div class="mascot-actions-grid">
         <button class="m-act-btn m-act-quiz" onclick="runMascotAiAction('quiz')"><i class="ph-duotone ph-game-controller"></i> Гра-вікторина</button>
-        <button class="m-act-btn" onclick="runMascotAiAction('simplify')"><i class="ph-duotone ph-puzzle-piece"></i> Спростити (ООП)</button>
+        <button class="m-act-btn" onclick="runMascotAiAction('ask_text')"><i class="ph-duotone ph-note-pencil"></i> Написати на дошці</button>
+        <button class="m-act-btn" onclick="runMascotAiAction('illustration')"><i class="ph-duotone ph-paint-brush-broad"></i> Ілюстрація / Схема</button>
+        <button class="m-act-btn" onclick="runMascotAiAction('explain')"><i class="ph-duotone ph-lightbulb"></i> Простими словами</button>
         <button class="m-act-btn" onclick="runMascotAiAction('cards')"><i class="ph-duotone ph-cards"></i> Візуальні картки</button>
         <button class="m-act-btn" onclick="runMascotAiAction('steps')"><i class="ph-duotone ph-stairs"></i> Покроковий план</button>
-        <button class="m-act-btn" onclick="runMascotAiAction('explain')"><i class="ph-duotone ph-lightbulb"></i> Простими словами</button>
         <button class="m-act-btn" onclick="runMascotAiAction('warmup')"><i class="ph-duotone ph-person-simple-run"></i> Фізкультхвилинка</button>
       </div>
 
@@ -619,88 +788,106 @@
     <div id="mascot-avatar" class="mascot-avatar" title="Натисни для меню або перетягни у зручне місце">🦉</div>
   </div>
 
-  <!-- ПЕРЕМИКАЧ СТОРІНОК УРОКУ -->
+  <!-- ПЕРЕМИКАЧ СТОРІНОК УРОКУ (Компактний) -->
   <div class="page-switcher-bar" title="Перемикання сторінок уроку">
     <button class="page-nav-btn" onclick="switchBoardPage(-1)" title="Попередня сторінка">◀</button>
     <span id="page-indicator" class="page-indicator-text">1 / 1</span>
     <button class="page-nav-btn" onclick="switchBoardPage(1)" title="Наступна сторінка">▶</button>
     <div class="page-divider"></div>
-    <button class="page-nav-btn page-add-btn" onclick="createNewBoardPage()" title="Створити нову сторінку">+ Сторінка</button>
+    <button class="page-nav-btn page-add-btn" onclick="createNewBoardPage()" title="Створити нову сторінку">+</button>
   </div>
 
-  <!-- НИЖНЯ DOCK-ПАНЕЛЬ -->
-  <footer class="dock-container">
-    <nav class="dock">
-      <!-- 0. Запис у зошиті (Дата, вид роботи, тема) -->
-      <button class="dock-item" onclick="toggleWidget('widget-lesson-header')">
-        <span class="dock-icon" style="color: #1e3a8a;"><i class="ph-duotone ph-notebook"></i></span>
-        <span class="dock-label">Зошит</span>
-      </button>
 
-      <!-- 1. Організація уроку -->
-      <button class="dock-item" onclick="toggleWidget('widget-timer')">
-        <span class="dock-icon" style="color: #0284c7;"><i class="ph-duotone ph-timer"></i></span>
-        <span class="dock-label">Таймер</span>
-      </button>
-      <button class="dock-item" onclick="toggleWidget('widget-groups')">
-        <span class="dock-icon" style="color: #7c3aed;"><i class="ph-duotone ph-users-three"></i></span>
-        <span class="dock-label">Групи / Учень</span>
-      </button>
-      <button class="dock-item" onclick="toggleWidget('widget-tracker')">
-        <span class="dock-icon" style="color: #0d9488;"><i class="ph-duotone ph-list-checks"></i></span>
-        <span class="dock-label">Журнал</span>
-      </button>
-    <button class="dock-item" onclick="toggleWidget('widget-poll')">
-        <span class="dock-icon" style="color: #0284c7;"><i class="ph-duotone ph-chart-bar"></i></span>
-        <span class="dock-label">Опитування</span>
-      </button>
-      <button class="dock-item" onclick="createMediaWidget()">
-        <span class="dock-icon" style="color: #2563eb;"><i class="ph-duotone ph-folder-plus"></i></span>
-        <span class="dock-label">+ Матеріал</span>
-      </button>
-      <button class="dock-item" onclick="createTextWidget()">
-        <span class="dock-icon" style="color: #d97706;"><i class="ph-duotone ph-note-pencil"></i></span>
-        <span class="dock-label">Текст</span>
-      </button>
-      <button class="dock-item" onclick="toggleWidget('widget-drawing'); initDrawingWidget();">
-        <span class="dock-icon" style="color: #db2777;"><i class="ph-duotone ph-paint-brush"></i></span>
-        <span class="dock-label">Малювання</span>
-      </button>
+  <!-- ПІДКЛАДКА ДЛЯ ЗАКРИТТЯ МОБІЛЬНОГО МЕНЮ ПО КЛІКУ ЗЗОВНІ -->
+  <div id="mobile-dock-backdrop" class="mobile-dock-backdrop hidden" onclick="closeMobileDockMenu()"></div>
 
-      <!-- 2. Атмосфера та емоційна підтримка -->
-      <button class="dock-item" onclick="toggleWidget('widget-mood')">
-        <span class="dock-icon" style="color: #eab308;"><i class="ph-duotone ph-smiley"></i></span>
-        <span class="dock-label">Настрій</span>
-      </button>
-      <button class="dock-item" onclick="toggleWidget('widget-breathing')">
-        <span class="dock-icon" style="color: #10b981;"><i class="ph-duotone ph-wind"></i></span>
-        <span class="dock-label">Дихання</span>
-      </button>
-      <button class="dock-item" onclick="toggleWidget('widget-noise')">
-        <span class="dock-icon" style="color: #f97316;"><i class="ph-duotone ph-traffic-signal"></i></span>
-        <span class="dock-label">Шумомір</span>
-      </button>
-      <button class="dock-item" onclick="toggleWidget('widget-audio')">
-        <span class="dock-icon" style="color: #8b5cf6;"><i class="ph-duotone ph-music-notes"></i></span>
-        <span class="dock-label">Музика</span>
-      </button>
+  <!-- НИЖНЯ DOCK-ПАНЕЛЬ (З плавною прокруткою на ПК та сіткою-гамбургером на мобільних) -->
+  <footer class="dock-container" id="dock-container">
+    <div class="dock-wrapper">
+      <button class="dock-scroll-arrow dock-scroll-left" onclick="scrollDockBar(-240)" title="Прокрутити вліво">‹</button>
 
-      <!-- 3. Налаштування та безпека -->
-      <button class="dock-item" onclick="toggleWidget('widget-background')">
-        <span class="dock-icon" style="color: #059669;"><i class="ph-duotone ph-image-square"></i></span>
-        <span class="dock-label">Фон</span>
-      </button>
-      <button class="dock-item" onclick="toggleWidget('widget-safety')">
-        <span class="dock-icon" style="color: #dc2626;"><i class="ph-duotone ph-shield-warning"></i></span>
-        <span class="dock-label">Укриття</span>
-      </button>
-    </nav>
+      <nav class="dock" id="dock-bar" onwheel="handleDockWheel(event)">
+        <!-- 0. Запис у зошиті -->
+        <button class="dock-item" onclick="toggleWidget('widget-lesson-header'); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #1e3a8a;"><i class="ph-duotone ph-notebook"></i></span>
+          <span class="dock-label">Зошит</span>
+        </button>
+
+        <!-- 1. Організація уроку -->
+        <button class="dock-item" onclick="toggleWidget('widget-timer'); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #0284c7;"><i class="ph-duotone ph-timer"></i></span>
+          <span class="dock-label">Таймер</span>
+        </button>
+        <button class="dock-item" onclick="toggleWidget('widget-groups'); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #7c3aed;"><i class="ph-duotone ph-users-three"></i></span>
+          <span class="dock-label">Групи / Учень</span>
+        </button>
+        <button class="dock-item" onclick="toggleWidget('widget-tracker'); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #0d9488;"><i class="ph-duotone ph-list-checks"></i></span>
+          <span class="dock-label">Журнал</span>
+        </button>
+        <button class="dock-item" onclick="toggleWidget('widget-poll'); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #0284c7;"><i class="ph-duotone ph-chart-bar"></i></span>
+          <span class="dock-label">Опитування</span>
+        </button>
+        <button class="dock-item" onclick="openCameraPollWidget(); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #0ea5e9;"><i class="ph-duotone ph-scan"></i></span>
+          <span class="dock-label">Сканер</span>
+        </button>
+        <button class="dock-item" onclick="createMediaWidget(); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #2563eb;"><i class="ph-duotone ph-folder-plus"></i></span>
+          <span class="dock-label">+ Матеріал</span>
+        </button>
+        <button class="dock-item" onclick="createTextWidget(); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #d97706;"><i class="ph-duotone ph-note-pencil"></i></span>
+          <span class="dock-label">Текст</span>
+        </button>
+        <button class="dock-item" onclick="toggleWidget('widget-drawing'); initDrawingWidget(); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #db2777;"><i class="ph-duotone ph-paint-brush"></i></span>
+          <span class="dock-label">Малювання</span>
+        </button>
+
+        <!-- 2. Атмосфера та емоційна підтримка -->
+        <button class="dock-item" onclick="toggleWidget('widget-mood'); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #eab308;"><i class="ph-duotone ph-smiley"></i></span>
+          <span class="dock-label">Настрій</span>
+        </button>
+        <button class="dock-item" onclick="toggleWidget('widget-breathing'); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #10b981;"><i class="ph-duotone ph-wind"></i></span>
+          <span class="dock-label">Дихання</span>
+        </button>
+        <button class="dock-item" onclick="openWarmupGameWidget(); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #ec4899;"><i class="ph-duotone ph-person-simple-run"></i></span>
+          <span class="dock-label">Фізхвилинка</span>
+        </button>
+        <button class="dock-item" onclick="toggleWidget('widget-noise'); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #f97316;"><i class="ph-duotone ph-traffic-signal"></i></span>
+          <span class="dock-label">Шумомір</span>
+        </button>
+        <button class="dock-item" onclick="toggleWidget('widget-audio'); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #8b5cf6;"><i class="ph-duotone ph-music-notes"></i></span>
+          <span class="dock-label">Музика</span>
+        </button>
+
+        <!-- 3. Налаштування та безпека -->
+        <button class="dock-item" onclick="toggleWidget('widget-background'); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #059669;"><i class="ph-duotone ph-image-square"></i></span>
+          <span class="dock-label">Фон</span>
+        </button>
+        <button class="dock-item" onclick="openSafetyShelterMode(); closeMobileDockMenu();">
+          <span class="dock-icon" style="color: #dc2626;"><i class="ph-duotone ph-shield-warning"></i></span>
+          <span class="dock-label">Укриття</span>
+        </button>
+      </nav>
+
+      <button class="dock-scroll-arrow dock-scroll-right" onclick="scrollDockBar(240)" title="Прокрутити вправо">›</button>
+    </div>
   </footer>
 
-<!-- Firebase SDK (Realtime Database для живого опитування) -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="js/firebase-config.js"></script>
+  <!-- Firebase SDK (Realtime Database для живого опитування) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
 
   <!-- ПІДКЛЮЧЕННЯ ВСІХ МОДУЛІВ -->
   <script src="js/drag-drop.js"></script>
@@ -718,6 +905,9 @@
   <script src="js/widgets/text-box.js"></script>
   <script src="js/widgets/drawing.js"></script>
   <script src="js/widgets/audio-studio.js"></script>
+  <script src="js/widgets/safety.js"></script>
+  <script src="js/widgets/camera-poll.js"></script>
+  <script src="js/widgets/warmup-game.js"></script>
   <script src="js/widgets/poll.js"></script>
 
   <!-- Логіка масштабування та згортання картки зошита -->
@@ -742,6 +932,41 @@
       if (!body || !btn) return;
       const isHidden = body.classList.toggle('hidden');
       btn.textContent = isHidden ? '▼' : '▲';
+    }
+
+    function scrollDockBar(offset) {
+      const dock = document.getElementById('dock-bar');
+      if (dock) {
+        dock.scrollBy({ left: offset, behavior: 'smooth' });
+      }
+    }
+
+    function handleDockWheel(e) {
+      const dock = document.getElementById('dock-bar');
+      if (dock && window.innerWidth > 820 && Math.abs(e.deltaY) > 0) {
+        e.preventDefault();
+        dock.scrollLeft += e.deltaY;
+      }
+    }
+
+    function toggleMobileDockMenu() {
+      const container = document.getElementById('dock-container');
+      const backdrop = document.getElementById('mobile-dock-backdrop');
+      const btn = document.getElementById('mobile-dock-toggle');
+      if (!container) return;
+
+      const isOpen = container.classList.toggle('mobile-open');
+      if (backdrop) backdrop.classList.toggle('hidden', !isOpen);
+      if (btn) btn.classList.toggle('active', isOpen);
+    }
+
+    function closeMobileDockMenu() {
+      const container = document.getElementById('dock-container');
+      const backdrop = document.getElementById('mobile-dock-backdrop');
+      const btn = document.getElementById('mobile-dock-toggle');
+      if (container) container.classList.remove('mobile-open');
+      if (backdrop) backdrop.classList.add('hidden');
+      if (btn) btn.classList.remove('active');
     }
   </script>
 </body>

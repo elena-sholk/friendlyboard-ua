@@ -23,6 +23,7 @@ if (!Array.isArray(boardPages) || boardPages.length === 0) {
       background: 'linear-gradient(135deg, #e0f2fe, #fef9c3)',
       widgets: {},
       textWidgets: [],
+      mediaWidgets: [],
       drawingData: null
     }
   ];
@@ -85,10 +86,17 @@ function captureCurrentPageState() {
     boardPages[currentPageIdx].lessonExtraNote = extraNoteField.innerHTML;
   }
 
-  // 1. Зберігаємо стандартні віджети (включно з мобільною карткою зошита)
+  // 1. Зберігаємо стандартні віджети (ігноруємо динамічні: текст, медіа, ШІ)
   const widgetStates = {};
   document.querySelectorAll('.widget').forEach(w => {
-    if (!w.id || w.id === 'widget-background' || w.classList.contains('text-box-widget') || w.classList.contains('ai-spawned-widget')) return;
+    if (
+      !w.id ||
+      w.id === 'widget-background' ||
+      w.classList.contains('text-box-widget') ||
+      w.classList.contains('media-widget') ||
+      w.classList.contains('ai-spawned-widget')
+    ) return;
+
     const body = w.querySelector('.widget-body');
 
     widgetStates[w.id] = {
@@ -125,7 +133,23 @@ function captureCurrentPageState() {
   });
   boardPages[currentPageIdx].textWidgets = savedTexts;
 
-  // 3. Зберігаємо малюнок
+  // 3. Зберігаємо вікна матеріалів (.media-widget) із посиланнями
+  const savedMedia = [];
+  document.querySelectorAll('.media-widget').forEach(mw => {
+    const urlInput = mw.querySelector('input[type="text"]');
+    const originalUrl = mw.dataset.originalUrl || (urlInput ? urlInput.value.trim() : '');
+    savedMedia.push({
+      id: mw.id,
+      top: mw.style.top || '60px',
+      left: mw.style.left || '60px',
+      width: mw.style.width || '',
+      height: mw.style.height || '',
+      originalUrl: originalUrl
+    });
+  });
+  boardPages[currentPageIdx].mediaWidgets = savedMedia;
+
+  // 4. Зберігаємо малюнок
   if (typeof getDrawingStateData === 'function') {
     boardPages[currentPageIdx].drawingData = getDrawingStateData();
   }
@@ -158,10 +182,18 @@ function restorePageState(pageIndex) {
     extraNoteField.innerHTML = page.lessonExtraNote || '';
   }
 
+  // Очищаємо попередні динамічні картки тексту та медіа
   document.querySelectorAll('.text-box-widget').forEach(tw => tw.remove());
+  document.querySelectorAll('.media-widget').forEach(mw => mw.remove());
 
   document.querySelectorAll('.widget').forEach(w => {
-    if (!w.id || w.id === 'widget-background' || w.classList.contains('ai-spawned-widget')) return;
+    if (
+      !w.id ||
+      w.id === 'widget-background' ||
+      w.classList.contains('media-widget') ||
+      w.classList.contains('ai-spawned-widget')
+    ) return;
+
     const saved = page.widgets ? page.widgets[w.id] : null;
     const body = w.querySelector('.widget-body');
 
@@ -204,10 +236,17 @@ function restorePageState(pageIndex) {
     }
   });
 
+  // Відновлюємо текстові блоки
   if (Array.isArray(page.textWidgets) && typeof createTextWidget === 'function') {
     page.textWidgets.forEach(item => createTextWidget(item));
   }
 
+  // Відновлюємо вікна матеріалів (.media-widget)
+  if (Array.isArray(page.mediaWidgets) && typeof createMediaWidget === 'function') {
+    page.mediaWidgets.forEach(item => createMediaWidget(item));
+  }
+
+  // Відновлюємо малюнок
   if (typeof restoreDrawingStateData === 'function') {
     restoreDrawingStateData(page.drawingData || null);
   }
@@ -244,6 +283,7 @@ function createNewBoardPage() {
     background: boardPages[currentPageIdx].background,
     widgets: {},
     textWidgets: [],
+    mediaWidgets: [],
     drawingData: null
   });
   currentPageIdx = boardPages.length - 1;
@@ -356,13 +396,36 @@ window.addEventListener('DOMContentLoaded', () => {
 function exportLessonToFile() {
   captureCurrentPageState();
 
+  // 1. Зчитуємо список учнів із генератора груп
+  const studentsInputEl = document.getElementById('students-input');
+  const rawStudentsText = studentsInputEl
+    ? studentsInputEl.value
+    : (localStorage.getItem('friendlyboard_students') || '');
+
+  if (rawStudentsText.trim()) {
+    localStorage.setItem('friendlyboard_students', rawStudentsText);
+  }
+
+  // 2. Зчитуємо дані журналу трекера (список класу + всі зірочки/позначки по сторінках)
+  let trackerBaseStudents = [];
+  let trackerPagesData = {};
+  try {
+    trackerBaseStudents = JSON.parse(localStorage.getItem('friendlyboard_base_students') || '[]');
+    trackerPagesData = JSON.parse(localStorage.getItem('friendlyboard_tracker_pages') || '{}');
+  } catch (e) {
+    console.warn('Помилка читання даних трекера при експорті:', e);
+  }
+
   const lessonPackage = {
     app: 'FriendlyBoard UA',
-    version: '1.0',
+    version: '1.2',
     exportedAt: new Date().toISOString(),
     siteTheme: localStorage.getItem('friendlyboard_site_theme') || 'default',
     pages: boardPages,
-    students: JSON.parse(localStorage.getItem('friendlyboard_students') || '[]')
+    studentsText: rawStudentsText,
+    formedGroups: (typeof formedGroups !== 'undefined' && Array.isArray(formedGroups)) ? formedGroups : [],
+    trackerBaseStudents: trackerBaseStudents,
+    trackerPages: trackerPagesData
   };
 
   const topicRaw = document.getElementById('lesson-topic-input')?.textContent.trim() || 'Урок';
@@ -397,9 +460,38 @@ function importLessonFromFile(event) {
       currentPageIdx = 0;
       savePagesToStorage();
 
-      if (Array.isArray(data.students)) {
-        localStorage.setItem('friendlyboard_students', JSON.stringify(data.students));
+      // 1. Відновлюємо список учнів у генераторі груп
+      let restoredStudents = '';
+      if (typeof data.studentsText === 'string') {
+        restoredStudents = data.studentsText;
+      } else if (Array.isArray(data.students)) {
+        restoredStudents = data.students.join('\n');
+      } else if (typeof data.students === 'string') {
+        restoredStudents = data.students;
       }
+
+      localStorage.setItem('friendlyboard_students', restoredStudents);
+      const studentsInputEl = document.getElementById('students-input');
+      if (studentsInputEl) {
+        studentsInputEl.value = restoredStudents;
+      }
+
+      // 2. Відновлюємо сформовані команди та їхні зірочки
+      if (Array.isArray(data.formedGroups) && typeof formedGroups !== 'undefined') {
+        formedGroups = data.formedGroups;
+        if (typeof renderGroupsBoard === 'function') {
+          renderGroupsBoard();
+        }
+      }
+
+      // 3. Відновлюємо список учнів і зірочки в журналі (трекері)
+      if (Array.isArray(data.trackerBaseStudents)) {
+        localStorage.setItem('friendlyboard_base_students', JSON.stringify(data.trackerBaseStudents));
+      }
+      if (data.trackerPages && typeof data.trackerPages === 'object') {
+        localStorage.setItem('friendlyboard_tracker_pages', JSON.stringify(data.trackerPages));
+      }
+
       if (data.siteTheme) {
         applySiteTheme(data.siteTheme);
       }
